@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deko sei Dank – Handgemachte Deko aus Mannenberg</title>
+  <meta name="description" content="Handgemachte Deko von Deko sei Dank aus Rudersberg-Mannenberg.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-seite="produkt">
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="index.html" class="logo">Deko sei Dank</a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="hauptmenue" aria-label="Menü öffnen">
+      <span></span><span></span><span></span>
+    </button>
+    <nav id="hauptmenue" class="nav" aria-label="Hauptmenü">
+      <a href="index.html#schrank">Im Schrank</a>
+      <a href="index.html#inspiration">Inspiration</a>
+      <a href="index.html#vorbestellen">Vorbestellen</a>
+      <a href="index.html#acker">Blumenacker</a>
+      <a href="index.html#termine">Termine</a>
+      <a href="index.html#martina">Über mich</a>
+      <a href="index.html#anfahrt">Anfahrt</a>
+    </nav>
+    <a href="index.html#vorbestellen" class="btn btn-accent header-cta">Vorbestellen</a>
+  </div>
+</header>
+
+<main class="container produkt-seite">
+  <a href="index.html#inspiration" class="zurueck">← Zur Übersicht</a>
+
+  <article class="produkt" id="produkt" hidden>
+    <div class="produkt-galerie">
+      <div class="frame frame-sage produkt-hauptbild">
+        <img id="hauptbild" src="" alt="">
+      </div>
+      <div class="produkt-thumbs" id="thumbs" role="group" aria-label="Weitere Bilder"></div>
+    </div>
+
+    <div class="produkt-info">
+      <p class="kicker" id="p-kicker"></p>
+      <h1 id="p-name"></h1>
+      <div class="produkt-status" id="p-status"></div>
+      <p class="produkt-preis" id="p-preis"></p>
+      <p class="lead" id="p-kurztext"></p>
+      <p class="muted" id="p-beschreibung"></p>
+
+      <dl class="produkt-details" id="p-details"></dl>
+
+      <div class="btn-row">
+        <a class="btn btn-accent" id="p-anfrage" href="index.html#vorbestellen">Ähnliches vorbestellen</a>
+        <a class="btn btn-outline" href="index.html#anfahrt">Zum Schrank</a>
+      </div>
+      <p class="small muted">Jedes Stück ist handgemacht und ein Unikat. Auf Bestellung sieht es ähnlich, aber nie ganz gleich aus.</p>
+    </div>
+  </article>
+
+  <div class="empty-note" id="nicht-gefunden" hidden>
+    Dieses Stück gibt es leider nicht mehr. <a href="index.html#inspiration">Hier geht's zu allen anderen.</a>
+  </div>
+
+  <section class="section" id="aehnlich-bereich" hidden>
+    <div class="section-head">
+      <div>
+        <p class="kicker">noch mehr davon</p>
+        <h2>Das könnte Ihnen auch gefallen</h2>
+      </div>
+    </div>
+    <div class="gallery" id="aehnlich"></div>
+  </section>
+</main>
+
+<footer id="anfahrt" class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-col">
+      <div class="logo logo-footer">Deko sei Dank</div>
+      <p class="footer-muted">Handgemachte Deko aus Blumen, Holz &amp; Natur.</p>
+    </div>
+    <div class="footer-col">
+      <div class="strong">Verkaufsschrank</div>
+      <p class="footer-muted">Martina Ehmann<br>Im Hau 14<br>73635 Rudersberg-Mannenberg<br>Täglich geöffnet</p>
+    </div>
+    <div class="footer-col">
+      <div class="strong">Kontakt</div>
+      <p class="footer-muted"><a data-feld="telefon-link"><span data-feld="telefon"></span></a><br><a data-feld="email-link"><span data-feld="email"></span></a></p>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <a href="impressum.html">Impressum</a>
+    <a href="datenschutz.html">Datenschutz</a>
+    <span class="footer-muted">© <span id="jahr"></span> Deko sei Dank</span>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+</body>
+</html>

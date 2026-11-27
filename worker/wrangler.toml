@@ -1,0 +1,25 @@
+name = "dekoseidank-api"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# Alle 30 Minuten neue Insta-Posts holen (macht nichts, solange IG_TOKEN fehlt)
+[triggers]
+crons = ["*/30 * * * *"]
+
+# KV-Speicher für Insta-Daten, Token und Spam-Schutz
+# Anlegen mit:  npx wrangler kv namespace create DATEN   -> die ausgegebene id hier eintragen
+[[kv_namespaces]]
+binding = "DATEN"
+id = "HIER_KV_ID_EINTRAGEN"
+
+[vars]
+# Wohin die Anfragen gehen (mehrere mit Komma)
+MAIL_TO = "HIER_MAIL_VON_MARTINA"
+# Absender – muss eine bei Resend verifizierte Domain sein
+MAIL_FROM = "Deko sei Dank Website <anfrage@webdesign-ehmann.de>"
+# Von welchen Seiten das Formular abgeschickt werden darf
+ALLOWED_ORIGINS = "https://hannes0777.github.io,https://dekoseidank.de,https://www.dekoseidank.de,http://127.0.0.1:5500,http://localhost:5500"
+
+# Secrets NICHT hier eintragen, sondern:
+#   npx wrangler secret put RESEND_API_KEY
+#   npx wrangler secret put IG_TOKEN        (erst nach Weihnachten)

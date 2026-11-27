@@ -1,0 +1,185 @@
+/**
+ * dekoseidank-api – Cloudflare Worker
+ *
+ *  POST /anfrage   Vorbestell-Formular -> E-Mail an Martina (über Resend)
+ *  GET  /daten     die neuesten Insta-Posts für die Leiste unten (JSON)
+ *  cron            holt alle 30 min die neuesten Insta-Posts und legt sie in KV ab
+ *  (Die Stücke selbst pflegt Martina im CMS – daten/produkte.json)
+ *
+ * Secrets (wrangler secret put …):  RESEND_API_KEY, IG_TOKEN (optional, erst nach Weihnachten)
+ * Variablen (wrangler.toml):        MAIL_TO, MAIL_FROM, ALLOWED_ORIGINS
+ * KV-Binding:                        DATEN
+ */
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const cors = corsHeaders(request, env);
+
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+
+    try {
+      if (url.pathname === '/anfrage' && request.method === 'POST') return await anfrage(request, env, cors);
+      if (url.pathname === '/daten' && request.method === 'GET') return await daten(env, cors);
+      return json({ fehler: 'Nicht gefunden' }, 404, cors);
+    } catch (err) {
+      console.error(err);
+      return json({ fehler: 'Serverfehler' }, 500, cors);
+    }
+  },
+
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(instagramAktualisieren(env));
+  }
+};
+
+/* ---------------- Formular ---------------- */
+
+async function anfrage(request, env, cors) {
+  if (!erlaubterUrsprung(request, env)) return json({ fehler: 'Nicht erlaubt' }, 403, cors);
+
+  let d;
+  try { d = await request.json(); } catch { return json({ fehler: 'Ungültige Daten' }, 400, cors); }
+
+  // Honeypot: Bots füllen das versteckte Feld aus -> so tun, als ob alles ok wäre
+  if (d.website) return json({ ok: true }, 200, cors);
+
+  const feld = (k, max) => String(d[k] ?? '').trim().slice(0, max);
+  const art = feld('art', 60);
+  const datum = feld('datum', 20);
+  const wuensche = feld('wuensche', 2000);
+  const name = feld('name', 100);
+  const kontakt = feld('kontakt', 150);
+
+  if (!art || !datum || !name || !kontakt) return json({ fehler: 'Bitte alle Pflichtfelder ausfüllen.' }, 400, cors);
+
+  // einfacher Schutz gegen Massen-Absenden: 1 Anfrage pro 60 s und IP
+  const ip = request.headers.get('CF-Connecting-IP') || 'unbekannt';
+  if (env.DATEN) {
+    const key = 'rl:' + ip;
+    if (await env.DATEN.get(key)) return json({ fehler: 'Bitte kurz warten und noch einmal versuchen.' }, 429, cors);
+    await env.DATEN.put(key, '1', { expirationTtl: 60 });
+  }
+
+  const istMail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(kontakt);
+  const datumSchoen = /^\d{4}-\d{2}-\d{2}$/.test(datum) ? datum.split('-').reverse().join('.') : datum;
+
+  const html = `
+    <div style="font-family:Arial,sans-serif;font-size:15px;color:#1F3A2B">
+      <h2 style="margin:0 0 12px">Neue Vorbestellung über die Website 🌸</h2>
+      <table cellpadding="6" style="border-collapse:collapse">
+        <tr><td><b>Was:</b></td><td>${esc(art)}</td></tr>
+        <tr><td><b>Abholung am:</b></td><td>${esc(datumSchoen)}</td></tr>
+        <tr><td><b>Name:</b></td><td>${esc(name)}</td></tr>
+        <tr><td><b>Kontakt:</b></td><td>${esc(kontakt)}</td></tr>
+      </table>
+      <p style="margin:16px 0 4px"><b>Wünsche:</b></p>
+      <p style="white-space:pre-wrap;margin:0;background:#F4F5EF;padding:12px;border-radius:8px">${esc(wuensche || '–')}</p>
+    </div>`;
+
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from: env.MAIL_FROM,
+      to: env.MAIL_TO.split(',').map((s) => s.trim()),
+      subject: `Vorbestellung: ${art} – ${name}`,
+      html,
+      ...(istMail ? { reply_to: kontakt } : {})
+    })
+  });
+
+  if (!res.ok) {
+    console.error('Resend-Fehler', res.status, await res.text());
+    return json({ fehler: 'Senden fehlgeschlagen' }, 502, cors);
+  }
+  return json({ ok: true }, 200, cors);
+}
+
+/* ---------------- Daten für die Website ---------------- */
+
+async function daten(env, cors) {
+  const roh = env.DATEN ? await env.DATEN.get('daten') : null;
+  if (!roh) return json({ fehler: 'Noch keine Instagram-Daten' }, 404, cors);
+  return new Response(roh, {
+    headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=300' }
+  });
+}
+
+/* ---------------- Instagram ---------------- */
+// Holt die neuesten 6 Insta-Posts für die Leiste unten auf der Website.
+// (Die Stücke selbst pflegt Martina im CMS.)
+
+async function instagramAktualisieren(env) {
+  // Token: zuerst aus KV (dort liegt der zuletzt erneuerte), sonst aus dem Secret
+  let token = (await env.DATEN.get('ig_token')) || env.IG_TOKEN;
+  if (!token) return; // Insta noch nicht verbunden
+
+  // Token läuft nach 60 Tagen ab -> alle ~20 Tage erneuern
+  const zuletzt = Number(await env.DATEN.get('ig_token_erneuert')) || 0;
+  if (Date.now() - zuletzt > 20 * 24 * 3600 * 1000) {
+    const r = await fetch(`https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${token}`);
+    if (r.ok) {
+      const { access_token } = await r.json();
+      if (access_token) {
+        token = access_token;
+        await env.DATEN.put('ig_token', token);
+        await env.DATEN.put('ig_token_erneuert', String(Date.now()));
+      }
+    } else {
+      console.error('Token-Erneuerung fehlgeschlagen', r.status, await r.text());
+    }
+  }
+
+  const felder = 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp';
+  const r = await fetch(`https://graph.instagram.com/me/media?fields=${felder}&limit=12&access_token=${token}`);
+  if (!r.ok) {
+    console.error('Instagram-Fehler', r.status, await r.text());
+    return;
+  }
+  const { data: posts = [] } = await r.json();
+
+  const feed = posts
+    .map((p) => ({
+      name: titelAus(p.caption || '') || 'Deko sei Dank auf Instagram',
+      bild: p.media_type === 'VIDEO' ? p.thumbnail_url : p.media_url,
+      link: p.permalink
+    }))
+    .filter((p) => p.bild)
+    .slice(0, 6);
+
+  await env.DATEN.put('daten', JSON.stringify({ aktualisiert: new Date().toISOString(), feed }));
+}
+
+/** erste Textzeile ohne Hashtags/Emojis als Bildbeschreibung */
+function titelAus(caption) {
+  const zeile = caption.split('\n').map((z) => z.replace(/#[\p{L}\d_]+/gu, '').trim()).find((z) => z.length > 2) || '';
+  const sauber = zeile.replace(/[\p{Extended_Pictographic}\uFE0F]/gu, '').replace(/\s+/g, ' ').trim();
+  return sauber.length > 80 ? sauber.slice(0, 77) + '…' : sauber;
+}
+
+/* ---------------- Helfer ---------------- */
+
+function erlaubterUrsprung(request, env) {
+  const origin = request.headers.get('Origin') || '';
+  return (env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).includes(origin);
+}
+
+function corsHeaders(request, env) {
+  const origin = request.headers.get('Origin') || '';
+  const erlaubt = (env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim());
+  return {
+    'Access-Control-Allow-Origin': erlaubt.includes(origin) ? origin : erlaubt[0] || '*',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    Vary: 'Origin'
+  };
+}
+
+function json(obj, status, headers) {
+  return new Response(JSON.stringify(obj), { status, headers: { ...headers, 'Content-Type': 'application/json; charset=utf-8' } });
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}

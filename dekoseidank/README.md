@@ -1,63 +1,62 @@
 # Deko sei Dank – Website
 
 Website für **Deko sei Dank** (Martina Ehmann), Verkaufsschrank im Hau 14, Rudersberg-Mannenberg.
-Statische Seite für GitHub Pages, gleicher Aufbau wie die anderen Webdesign.Ehmann-Seiten.
+Statische Seite, veröffentlicht über GitHub Pages (Workflow `.github/workflows/pages.yml` veröffentlicht diesen Ordner).
 
 ## Aufbau
 
 ```
-index.html          Startseite (alle Abschnitte)
-impressum.html      Impressum (Platzhalter ausfüllen!)
-datenschutz.html    Datenschutz (Platzhalter ausfüllen!)
-css/style.css       Alle Styles – Farben & Schriften oben als Variablen
-js/main.js          Lädt daten.json, baut Karten/Galerie/Termine, Filter, Formular, Handy-Menü
-daten/daten.json    ALLE Inhalte, die sich ändern (Schrank, Inspiration, Termine, Feed)
-fotos/              Bilder (aktuell Bildschirmfotos von Insta → später Originale)
+index.html            Startseite
+produkt.html          Detailseite für ein Stück (produkt.html?id=…)
+impressum.html        Impressum (Umsatzsteuer-Angabe noch offen!)
+datenschutz.html      Datenschutz
+404.html              Fehlerseite
+admin/                Sveltia CMS (für Martina)
+daten/produkte.json   alle Stücke  ┐
+daten/termine.json    Märkte       ├ werden im CMS gepflegt
+daten/allgemein.json  Kontakt etc. ┘
+css/  js/  fonts/  fotos/
 ```
 
-## Lokal starten (VS Code)
+Die Worker-Logik (Formular-Mails, Insta-Leiste) liegt eine Ebene höher in `../worker/`.
 
-`daten.json` wird per `fetch` geladen – das klappt nicht, wenn man `index.html` einfach doppelklickt.
-→ Extension **Live Server** installieren, Rechtsklick auf `index.html` → *Open with Live Server*.
+## Lokal starten
 
-## Inhalte ändern
+VS Code → Rechtsklick auf `index.html` → *Open with Live Server*.
 
-Alles in `daten/daten.json`:
-- **schrank** – was gerade im Schrank ist (`"verkauft": true` → Schild „Verkauft“)
-- **inspiration** – Galerie; `art` muss in `arten` stehen, `saison` in `saisons` (oder `"Ganzjährig"`)
-- **termine** – Märkte
-- **feed** – Instagram-Leiste unten
-- **saisonHinweis** – das grüne Schild ganz oben
+## CMS (wie bei den anderen Seiten)
 
-## Online stellen
+- Erreichbar unter `/admin` (z. B. https://hannes0777.github.io/dekoseidank/admin/)
+- Login läuft über einen eigenen Auth-Worker: `cms-auth-dekoseidank` aus `sveltia-cms-auth` deployen,
+  Adresse steht in `admin/config.yml` bei `base_url`
+- Martina pflegt dort: **Meine Stücke** (Fotos, Preis, im Schrank/verkauft, Art, Saison, Texte),
+  **Märkte & Termine**, **Allgemein** (Telefon, E-Mail, Hinweis oben, Über-mich-Text, Foto)
+- Handyfotos werden beim Hochladen automatisch auf 1600 px verkleinert und als WebP gespeichert
+- Nach dem Speichern ist die Änderung nach ca. 1 Minute online
 
-1. Neues Repo `dekoseidank` anlegen, Ordner pushen
-2. Settings → Pages → Branch `main` / root
-3. Domain `dekoseidank.de`: Datei `CNAME` mit `dekoseidank.de` anlegen + DNS beim Domain-Anbieter auf GitHub Pages zeigen lassen
+## Formular & Instagram
+
+Siehe `../worker/README.md`. Danach in `js/main.js` `CONFIG.API_URL` eintragen.
+Ohne Worker öffnet das Formular das Mailprogramm (an die E-Mail aus „Allgemein“).
+
+## Domain dekoseidank.de (kurz vor Weihnachten)
+
+1. Repo → Settings → Pages → Custom domain: `dekoseidank.de` → Save
+2. Beim Domain-Anbieter DNS setzen:
+   - `A`-Records für `@`: 185.199.108.153 · 185.199.109.153 · 185.199.110.153 · 185.199.111.153
+   - `CNAME` für `www`: `hannes0777.github.io`
+3. „Enforce HTTPS“ anhaken, sobald verfügbar
+4. Im Worker `ALLOWED_ORIGINS` passt schon; im CMS-Auth-Worker die Domain ggf. ergänzen
+
+Canonical, Social-Vorschau, robots.txt und sitemap.xml zeigen bereits auf `https://dekoseidank.de/`.
 
 ## Noch offen
 
-- [ ] Logo einbauen (statt Schrift-Logo in `.logo`)
-- [ ] Foto von Martina (`.about-photo`)
-- [ ] Platzhalter: [PREIS], [DATUM], [TELEFON], [E-MAIL], Blumenacker-Saison, Text „Über mich“
-- [ ] Impressum + Datenschutz fertig machen
-- [ ] Original-Fotos statt Bildschirmfotos
-- [ ] Formular an Worker anbinden: `CONFIG.FORM_ENDPOINT` in `js/main.js` (sonst öffnet sich das Mailprogramm → dann `CONFIG.FORM_MAIL` eintragen)
-- [ ] **Nach Weihnachten:** Instagram-Anbindung (siehe unten)
-- [ ] Google-Unternehmensprofil „Deko sei Dank“ + QR-Code auf dem Flyer auf die neue Seite
-
-## Instagram-Anbindung (nach Weihnachten)
-
-1. Insta-Konto von Martina auf **Professionell** (Creator/Unternehmen) umstellen
-2. Meta-App anlegen (*Instagram API with Instagram Login*), Token holen
-3. Cloudflare Worker (in `website-factory-workers`):
-   - Cron alle 30 min: neueste Posts holen (`/me/media?fields=id,caption,media_type,media_url,permalink,timestamp`)
-   - nach Hashtags sortieren:
-     - `#imschrank` → `schrank` (steht „verkauft“ in der Beschreibung → `verkauft: true`)
-     - `#kranz` `#gesteck` `#strauss` `#holzdeko` `#filz` → `inspiration.art`
-     - `#fruehling` `#sommer` `#herbst` `#winter` → `inspiration.saison`
-     - `#termin` → `termine`
-     - neueste 6 Fotos → `feed`
-   - Ergebnis als JSON in KV speichern und unter `/daten` ausliefern (gleiche Struktur wie `daten.json`)
-   - Token alle ~50 Tage automatisch verlängern (`/refresh_access_token`)
-4. In `js/main.js` `CONFIG.DATEN_URL` auf die Worker-Adresse stellen – fertig.
+- [ ] Telefon / E-Mail im CMS unter „Allgemein“ eintragen
+- [ ] Preise und Texte der Stücke (aktuell `[PREIS] €` / `[Text von Martina]`)
+- [ ] Umsatzsteuer-Angabe im Impressum
+- [ ] Logo (ersetzt das Schrift-Logo `.logo`)
+- [ ] Foto von Martina (CMS → Allgemein)
+- [ ] Original-Fotos statt Bildschirmfotos (einfach im CMS austauschen)
+- [ ] Worker deployen (Formular), nach Weihnachten Insta verbinden
+- [ ] Google-Unternehmensprofil + QR-Code auf dem Flyer → neue Seite

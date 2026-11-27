@@ -5,9 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Deko sei Dank – Handgemachte Deko aus Mannenberg</title>
   <meta name="description" content="Handgemachte Deko aus Blumen, Holz und Natur von Martina Ehmann. Verkaufsschrank im Hau 14, Rudersberg-Mannenberg – täglich geöffnet. Sträuße, Kränze und Tischdeko auf Vorbestellung.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://dekoseidank.de/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:site_name" content="Deko sei Dank">
+  <meta property="og:title" content="Deko sei Dank – Handgemachte Deko aus Mannenberg">
+  <meta property="og:description" content="Kränze, Gestecke, Sträuße und Holzdeko – von Hand gemacht. Verkaufsschrank im Hau 14, Rudersberg-Mannenberg, täglich geöffnet.">
+  <meta property="og:url" content="https://dekoseidank.de/">
+  <meta property="og:image" content="https://dekoseidank.de/fotos/vorschau-social.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#1F3A2B">
+  <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/style.css">
   <script type="application/ld+json">
   {
@@ -23,6 +34,8 @@
       "addressCountry": "DE"
     },
     "openingHours": "Mo-Su 00:00-23:59",
+    "url": "https://dekoseidank.de/",
+    "image": "https://dekoseidank.de/fotos/vorschau-social.jpg",
     "sameAs": ["https://www.instagram.com/dekoseidank/"]
   }
   </script>
@@ -110,7 +123,7 @@
       <div>
         <p class="kicker">zum Stöbern</p>
         <h2>Inspiration</h2>
-        <p class="muted max-560">So sieht Deko sei Dank übers Jahr aus. Nicht alles ist gerade im Schrank, aber fast alles gibt es auf Bestellung.</p>
+        <p class="muted max-560">So sieht Deko sei Dank übers Jahr aus. Nicht alles ist gerade im Schrank, aber fast alles gibt es auf Bestellung. Klicken Sie auf ein Stück für mehr Bilder und Details.</p>
       </div>
     </div>
     <div class="filters">
@@ -193,7 +206,7 @@
       <p class="kicker">im Sommer</p>
       <h2>Blumenacker zum Selberpflücken</h2>
       <p class="muted">Zwischen „Haus Lutzenberg“ und dem Ortseingang Mannenberg. Einfach vorbeikommen und Ihren eigenen Strauß pflücken, oder einen fertigen Strauß bestellen.</p>
-      <p class="strong">Saison: [MONATE EINTRAGEN]</p>
+      <p class="strong" id="acker-saison" hidden></p>
     </div>
   </section>
 
@@ -215,7 +228,7 @@
       <div class="split-text">
         <p class="kicker">Hallo, ich bin Martina</p>
         <h2>Jedes Stück ist von Hand gemacht.</h2>
-        <p class="muted">[Ein paar Sätze von Martina: wie Deko sei Dank entstanden ist, was sie am liebsten macht und woher die Ideen kommen.]</p>
+        <p class="muted" id="ueber-mich"></p>
       </div>
     </div>
   </section>
@@ -243,7 +256,7 @@
     </div>
     <div class="footer-col">
       <div class="strong">Kontakt</div>
-      <p class="footer-muted">[TELEFON]<br>[E-MAIL]</p>
+      <p class="footer-muted"><a data-feld="telefon-link"><span data-feld="telefon"></span></a><br><a data-feld="email-link"><span data-feld="email"></span></a></p>
     </div>
     <div class="footer-map">
       <!-- Karte erst nach Klick laden (Datenschutz): siehe js/main.js -->

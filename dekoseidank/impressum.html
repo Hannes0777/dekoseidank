@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Impressum – Deko sei Dank</title>
   <meta name="robots" content="noindex">
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Bricolage+Grotesque:opsz,wght@12..96,700&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -22,15 +23,28 @@
   <p>Martina Ehmann<br>Deko sei Dank<br>Im Hau 14<br>73635 Rudersberg</p>
 
   <h2>Kontakt</h2>
-  <p>Telefon: [TELEFON]<br>E-Mail: [E-MAIL]</p>
+  <p>Telefon: <span data-feld="telefon"></span><br>E-Mail: <span data-feld="email"></span></p>
 
   <h2>Umsatzsteuer</h2>
-  <p>[Falls Kleinunternehmerin: „Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.“ – sonst USt-IdNr. eintragen]</p>
+  <!-- TODO Hannes: passende Angabe eintragen (beim Steuerberater/Finanzamt nachfragen):
+       - Kleinunternehmerin: "Gemäß § 19 UStG wird keine Umsatzsteuer berechnet."
+       - sonst: "Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG: DE…" (falls vorhanden) -->
+  <p>[Angabe zur Umsatzsteuer ergänzen]</p>
 
-  <h2>Verantwortlich für den Inhalt</h2>
-  <p>Martina Ehmann, Anschrift wie oben</p>
+  <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
+  <p>Martina Ehmann, Im Hau 14, 73635 Rudersberg</p>
 
-  <p class="small muted">[Bitte vor dem Livegang mit einem Impressum-Generator (z. B. e-recht24.de) prüfen und vervollständigen.]</p>
+  <h2>Verbraucherstreitbeilegung</h2>
+  <p>Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
+
+  <h2>Haftung für Inhalte und Links</h2>
+  <p>Die Inhalte dieser Seite wurden mit Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und Aktualität (z. B. ob ein Stück noch im Verkaufsschrank steht) können wir jedoch keine Gewähr übernehmen. Für Inhalte externer Seiten, auf die wir verlinken (z. B. Instagram), sind ausschließlich deren Betreiber verantwortlich.</p>
+
+  <h2>Bildrechte</h2>
+  <p>Alle Fotos: Martina Ehmann / Deko sei Dank.</p>
+
+  <p class="small muted" style="margin-top:40px">Website: Webdesign.Ehmann</p>
 </main>
+<script src="js/main.js"></script>
 </body>
 </html>
