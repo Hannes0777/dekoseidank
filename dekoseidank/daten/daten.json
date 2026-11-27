@@ -1,0 +1,42 @@
+{
+  "saisonHinweis": "Jetzt neu im Schrank: Adventskränze & Weihnachtsdeko",
+
+  "schrank": [
+    { "name": "Adventskranz aus Zapfen", "material": "Zapfen, Beeren, Moos, Sterne", "preis": "[PREIS] €", "bild": "fotos/zapfenkranz.jpg", "verkauft": false },
+    { "name": "Gesteck mit roter Kerze", "material": "Tanne, Zapfen, Kugeln, Birke", "preis": "[PREIS] €", "bild": "fotos/gesteck-rote-kerze.jpg", "verkauft": false },
+    { "name": "Holzbretter mit Stern & Herz", "material": "Nussbaum, Zapfen, Orangen", "preis": "[PREIS] €", "bild": "fotos/holzbretter-herzen.jpg", "verkauft": false },
+    { "name": "Türkranz mit Holzstern", "material": "Filz, Tanne, Glöckchen", "preis": "[PREIS] €", "bild": "fotos/tuerkranz-stern.jpg", "verkauft": true }
+  ],
+
+  "arten": ["Kränze", "Gestecke", "Sträuße", "Holz & Hängedeko", "Filz & Feste"],
+  "saisons": ["Frühling", "Sommer", "Herbst", "Winter"],
+
+  "inspiration": [
+    { "name": "Adventsgesteck mit Orangen", "art": "Gestecke", "saison": "Winter", "bild": "fotos/adventsgesteck-orangen.jpg" },
+    { "name": "Adventskranz aus Zapfen", "art": "Kränze", "saison": "Winter", "bild": "fotos/zapfenkranz.jpg" },
+    { "name": "Gerbera im Holzstamm", "art": "Sträuße", "saison": "Sommer", "bild": "fotos/gerbera-holzstamm.jpg" },
+    { "name": "Narzissen im Wollkranz", "art": "Gestecke", "saison": "Frühling", "bild": "fotos/narzissen-wollkranz.jpg" },
+    { "name": "Herbstkranz mit Ähren", "art": "Kränze", "saison": "Herbst", "bild": "fotos/herbstkranz.jpg" },
+    { "name": "Osterhasen im Nest", "art": "Gestecke", "saison": "Frühling", "bild": "fotos/osterhasen.jpg" },
+    { "name": "Holzbretter mit Stern & Herz", "art": "Holz & Hängedeko", "saison": "Winter", "bild": "fotos/holzbretter-herzen.jpg" },
+    { "name": "Love-Ring mit Hortensien", "art": "Holz & Hängedeko", "saison": "Sommer", "bild": "fotos/love-ring.jpg" },
+    { "name": "Türkranz mit Holzstern", "art": "Kränze", "saison": "Winter", "bild": "fotos/tuerkranz-stern.jpg" },
+    { "name": "Herz aus Wollziest", "art": "Kränze", "saison": "Sommer", "bild": "fotos/herz-wollziest.jpg" },
+    { "name": "Gesteck mit roter Kerze", "art": "Gestecke", "saison": "Winter", "bild": "fotos/gesteck-rote-kerze.jpg" },
+    { "name": "Geburtstagskrone", "art": "Filz & Feste", "saison": "Ganzjährig", "bild": "fotos/geburtstagskrone.jpg" }
+  ],
+
+  "termine": [
+    { "datum": "[DATUM]", "titel": "Frühlingsmarkt Welzheim", "ort": "Stand Nr. 33 · Schorndorfer Straße" },
+    { "datum": "[DATUM]", "titel": "[NÄCHSTER MARKT]", "ort": "[ORT]" }
+  ],
+
+  "feed": [
+    { "name": "Narzissen im Wollkranz", "bild": "fotos/narzissen-wollkranz.jpg" },
+    { "name": "Osterhasen im Nest", "bild": "fotos/osterhasen.jpg" },
+    { "name": "Herz aus Wollziest", "bild": "fotos/herz-wollziest.jpg" },
+    { "name": "Geburtstagskrone aus Filz", "bild": "fotos/geburtstagskrone.jpg" },
+    { "name": "Herbstkranz mit Ähren", "bild": "fotos/herbstkranz.jpg" },
+    { "name": "Adventsgesteck mit Orangen", "bild": "fotos/adventsgesteck-orangen.jpg" }
+  ]
+}

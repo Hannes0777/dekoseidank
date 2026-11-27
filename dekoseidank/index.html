@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deko sei Dank – Handgemachte Deko aus Mannenberg</title>
+  <meta name="description" content="Handgemachte Deko aus Blumen, Holz und Natur von Martina Ehmann. Verkaufsschrank im Hau 14, Rudersberg-Mannenberg – täglich geöffnet. Sträuße, Kränze und Tischdeko auf Vorbestellung.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Store",
+    "name": "Deko sei Dank",
+    "description": "Handgemachte Deko aus Blumen, Holz und Natur",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Im Hau 14",
+      "postalCode": "73635",
+      "addressLocality": "Rudersberg-Mannenberg",
+      "addressCountry": "DE"
+    },
+    "openingHours": "Mo-Su 00:00-23:59",
+    "sameAs": ["https://www.instagram.com/dekoseidank/"]
+  }
+  </script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="#start" class="logo">Deko sei Dank</a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="hauptmenue" aria-label="Menü öffnen">
+      <span></span><span></span><span></span>
+    </button>
+    <nav id="hauptmenue" class="nav" aria-label="Hauptmenü">
+      <a href="#schrank">Im Schrank</a>
+      <a href="#inspiration">Inspiration</a>
+      <a href="#vorbestellen">Vorbestellen</a>
+      <a href="#acker">Blumenacker</a>
+      <a href="#termine">Termine</a>
+      <a href="#martina">Über mich</a>
+      <a href="#anfahrt">Anfahrt</a>
+    </nav>
+    <a href="#vorbestellen" class="btn btn-accent header-cta">Vorbestellen</a>
+  </div>
+</header>
+
+<main>
+
+  <!-- START -->
+  <section id="start" class="container hero">
+    <div class="hero-text">
+      <span class="badge" id="saison-hinweis">Jetzt neu im Schrank: Adventskränze &amp; Weihnachtsdeko</span>
+      <h1>Handgemachte Deko aus Blumen, Holz &amp; Natur.</h1>
+      <p class="lead">Alles selbst gemacht von Martina, zu kaufen im Verkaufsschrank in Mannenberg, jeden Tag geöffnet.</p>
+      <div class="btn-row">
+        <a href="#schrank" class="btn btn-dark">Was ist gerade im Schrank?</a>
+        <a href="#vorbestellen" class="btn btn-outline">Strauß vorbestellen</a>
+      </div>
+    </div>
+    <div class="hero-photos">
+      <div class="frame frame-sage hero-big">
+        <img src="fotos/adventsgesteck-orangen.jpg" alt="Adventsgesteck mit roter Kerze, Zapfen und getrockneten Orangen">
+      </div>
+      <div class="hero-small">
+        <div class="frame frame-pink"><img src="fotos/gerbera-holzstamm.jpg" alt="Pinke Gerbera und Rosen in einem Holzstamm"></div>
+        <div class="frame frame-sand"><img src="fotos/verkaufsschrank.jpg" alt="Der Verkaufsschrank mit Blumen und Deko"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INFO-STREIFEN -->
+  <section class="info-strip" aria-label="Kurzinfo">
+    <div class="container info-inner">
+      <div class="info-item">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        Im Hau 14, 73635 Rudersberg-Mannenberg
+      </div>
+      <div class="info-item">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        Täglich geöffnet
+      </div>
+      <div class="info-item">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg>
+        Bezahlen direkt am Schrank
+      </div>
+    </div>
+  </section>
+
+  <!-- JETZT IM SCHRANK -->
+  <section id="schrank" class="container section">
+    <div class="section-head">
+      <div>
+        <p class="kicker">frisch eingeräumt</p>
+        <h2>Jetzt im Schrank</h2>
+      </div>
+      <a href="https://www.instagram.com/dekoseidank/" class="link-strong" target="_blank" rel="noopener">Alle Neuheiten auf Instagram →</a>
+    </div>
+    <div class="card-grid" id="schrank-liste">
+      <!-- wird aus daten/daten.json gefüllt -->
+    </div>
+  </section>
+
+  <!-- INSPIRATION -->
+  <section id="inspiration" class="container section">
+    <div class="section-head">
+      <div>
+        <p class="kicker">zum Stöbern</p>
+        <h2>Inspiration</h2>
+        <p class="muted max-560">So sieht Deko sei Dank übers Jahr aus. Nicht alles ist gerade im Schrank, aber fast alles gibt es auf Bestellung.</p>
+      </div>
+    </div>
+    <div class="filters">
+      <div class="filter-row" role="group" aria-label="Nach Art filtern">
+        <span class="filter-label">Art</span>
+        <div class="chips" id="filter-art"></div>
+      </div>
+      <div class="filter-row" role="group" aria-label="Nach Saison filtern">
+        <span class="filter-label">Saison</span>
+        <div class="chips" id="filter-saison"></div>
+      </div>
+    </div>
+    <div class="gallery" id="galerie"></div>
+    <p class="empty-note" id="galerie-leer" hidden>Dazu gibt es noch keine Bilder, aber fragen Sie gern an. Martina macht es Ihnen.</p>
+    <a href="#vorbestellen" class="link-strong">Gefällt Ihnen etwas? Ähnliches vorbestellen →</a>
+  </section>
+
+  <!-- VORBESTELLEN -->
+  <section id="vorbestellen" class="container section">
+    <div class="order-box">
+      <div class="order-text">
+        <p class="kicker">für Ihren besonderen Tag</p>
+        <h2>Vorbestellen &amp; Feste</h2>
+        <p class="muted">Sträuße, Kränze und Gestecke gibt es auf Vorbestellung, genau so, wie Sie es sich wünschen. Auch Tischdekoration für private Feste.</p>
+        <div class="pills">
+          <span class="pill pill-white">Blumensträuße</span>
+          <span class="pill pill-sage">Kränze &amp; Gestecke</span>
+          <span class="pill pill-sand">Taufe</span>
+          <span class="pill pill-blue">Kommunion</span>
+          <span class="pill pill-white">Konfirmation</span>
+          <span class="pill pill-yellow">Geburtstag</span>
+        </div>
+        <div class="order-photos">
+          <img src="fotos/gerbera-holzstamm.jpg" alt="Blumenstrauß im Holzstamm">
+          <img src="fotos/gesteck-rote-kerze.jpg" alt="Gesteck mit roter Kerze">
+          <img src="fotos/love-ring.jpg" alt="Deko-Ring mit Love-Schriftzug und Hortensien">
+        </div>
+      </div>
+
+      <form class="order-form" id="anfrage-form">
+        <h3>Anfrage senden</h3>
+        <div class="form-row">
+          <label>Was möchten Sie?
+            <select name="art" required>
+              <option>Blumenstrauß</option>
+              <option>Kranz / Gesteck</option>
+              <option>Tischdeko für ein Fest</option>
+              <option>Etwas anderes</option>
+            </select>
+          </label>
+          <label>Abholung am
+            <input type="date" name="datum" required>
+          </label>
+        </div>
+        <label>Ihre Wünsche
+          <textarea name="wuensche" rows="4" placeholder="Anlass, Farben, Größe, Budget …"></textarea>
+        </label>
+        <div class="form-row">
+          <label>Name
+            <input type="text" name="name" autocomplete="name" required>
+          </label>
+          <label>Telefon oder E-Mail
+            <input type="text" name="kontakt" required>
+          </label>
+        </div>
+        <!-- Spam-Schutz: Feld bleibt für Menschen unsichtbar -->
+        <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button type="submit" class="btn btn-accent">Anfrage senden</button>
+        <p class="small muted" id="form-status" role="status">Martina meldet sich persönlich bei Ihnen. Bezahlt wird bei Abholung.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- BLUMENACKER -->
+  <section id="acker" class="container section split">
+    <div class="frame frame-yellow acker-photo">
+      <img src="fotos/blumenacker.jpg" alt="Weg am Blumenacker in Mannenberg">
+    </div>
+    <div class="split-text">
+      <p class="kicker">im Sommer</p>
+      <h2>Blumenacker zum Selberpflücken</h2>
+      <p class="muted">Zwischen „Haus Lutzenberg“ und dem Ortseingang Mannenberg. Einfach vorbeikommen und Ihren eigenen Strauß pflücken, oder einen fertigen Strauß bestellen.</p>
+      <p class="strong">Saison: [MONATE EINTRAGEN]</p>
+    </div>
+  </section>
+
+  <!-- TERMINE -->
+  <section id="termine" class="termine">
+    <div class="container termine-inner">
+      <div class="termine-head">
+        <h2>Termine &amp; Märkte</h2>
+        <p>Hier findet man Deko sei Dank außer am Schrank.</p>
+      </div>
+      <div class="termine-liste" id="termine-liste"></div>
+    </div>
+  </section>
+
+  <!-- ÜBER MARTINA -->
+  <section id="martina" class="container">
+    <div class="about-box">
+      <div class="about-photo" role="img" aria-label="Platzhalter Foto: Martina">Foto: Martina</div>
+      <div class="split-text">
+        <p class="kicker">Hallo, ich bin Martina</p>
+        <h2>Jedes Stück ist von Hand gemacht.</h2>
+        <p class="muted">[Ein paar Sätze von Martina: wie Deko sei Dank entstanden ist, was sie am liebsten macht und woher die Ideen kommen.]</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSTAGRAM -->
+  <section class="container section" aria-label="Instagram">
+    <div class="section-head">
+      <h2 class="h2-small">@dekoseidank</h2>
+      <a href="https://www.instagram.com/dekoseidank/" class="btn btn-dark" target="_blank" rel="noopener">Auf Instagram folgen</a>
+    </div>
+    <div class="feed" id="insta-feed"></div>
+  </section>
+
+</main>
+
+<footer id="anfahrt" class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-col">
+      <div class="logo logo-footer">Deko sei Dank</div>
+      <p class="footer-muted">Handgemachte Deko aus Blumen, Holz &amp; Natur.</p>
+    </div>
+    <div class="footer-col">
+      <div class="strong">Verkaufsschrank</div>
+      <p class="footer-muted">Martina Ehmann<br>Im Hau 14<br>73635 Rudersberg-Mannenberg<br>Täglich geöffnet</p>
+    </div>
+    <div class="footer-col">
+      <div class="strong">Kontakt</div>
+      <p class="footer-muted">[TELEFON]<br>[E-MAIL]</p>
+    </div>
+    <div class="footer-map">
+      <!-- Karte erst nach Klick laden (Datenschutz): siehe js/main.js -->
+      <button type="button" class="map-btn" id="karte-laden">Karte anzeigen<br><span class="small">(lädt Google Maps)</span></button>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <a href="impressum.html">Impressum</a>
+    <a href="datenschutz.html">Datenschutz</a>
+    <span class="footer-muted">© <span id="jahr"></span> Deko sei Dank</span>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+</body>
+</html>
