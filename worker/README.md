@@ -4,7 +4,7 @@ Ein Worker für zwei Aufgaben:
 
 | Pfad | Was |
 |---|---|
-| `POST /anfrage` | Vorbestell-Formular → E-Mail an Martina (Resend) |
+| `POST /anfrage` | Anfrage-Formular → E-Mail an Martina (Resend), Antworten gehen direkt an die Absender-Mail |
 | `GET /daten` | die neuesten 6 Insta-Posts für die Leiste unten |
 | Cron alle 30 min | holt neue Insta-Posts, erneuert den Token automatisch |
 

@@ -7,12 +7,12 @@ Statische Seite, veröffentlicht über GitHub Pages (Workflow `.github/workflows
 
 ```
 index.html            Startseite
-produkt.html          Detailseite für ein Stück (produkt.html?id=…)
+produkt.html          Detailseite für ein Beispiel (produkt.html?id=…)
 impressum.html        Impressum (Umsatzsteuer-Angabe noch offen!)
 datenschutz.html      Datenschutz
 404.html              Fehlerseite
 admin/                Sveltia CMS (für Martina)
-daten/produkte.json   alle Stücke  ┐
+daten/produkte.json   alle Beispiele ┐
 daten/termine.json    Märkte       ├ werden im CMS gepflegt
 daten/allgemein.json  Kontakt etc. ┘
 css/  js/  fonts/  fotos/
@@ -29,7 +29,7 @@ VS Code → Rechtsklick auf `index.html` → *Open with Live Server*.
 - Erreichbar unter `/admin` (z. B. https://hannes0777.github.io/dekoseidank/admin/)
 - Login läuft über einen eigenen Auth-Worker: `cms-auth-dekoseidank` aus `sveltia-cms-auth` deployen,
   Adresse steht in `admin/config.yml` bei `base_url`
-- Martina pflegt dort: **Meine Stücke** (Fotos, Preis, im Schrank/verkauft, Art, Saison, Texte),
+- Martina pflegt dort: **Meine Beispiele** (Fotos, Art, Saison, Texte, Material, Größe),
   **Märkte & Termine**, **Allgemein** (Telefon, E-Mail, Hinweis oben, Über-mich-Text, Foto)
 - Handyfotos werden beim Hochladen automatisch auf 1600 px verkleinert und als WebP gespeichert
 - Nach dem Speichern ist die Änderung nach ca. 1 Minute online
@@ -53,7 +53,7 @@ Canonical, Social-Vorschau, robots.txt und sitemap.xml zeigen bereits auf `https
 ## Noch offen
 
 - [ ] Telefon / E-Mail im CMS unter „Allgemein“ eintragen
-- [ ] Preise und Texte der Stücke (aktuell `[PREIS] €` / `[Text von Martina]`)
+- [ ] Texte der Beispiele (aktuell `[Text von Martina]`)
 - [ ] Umsatzsteuer-Angabe im Impressum
 - [ ] Logo (ersetzt das Schrift-Logo `.logo`)
 - [ ] Foto von Martina (CMS → Allgemein)

@@ -1,7 +1,7 @@
 /**
  * dekoseidank-api – Cloudflare Worker
  *
- *  POST /anfrage   Vorbestell-Formular -> E-Mail an Martina (über Resend)
+ *  POST /anfrage   Anfrage-Formular -> E-Mail an Martina (über Resend)
  *  GET  /daten     die neuesten Insta-Posts für die Leiste unten (JSON)
  *  cron            holt alle 30 min die neuesten Insta-Posts und legt sie in KV ab
  *  (Die Stücke selbst pflegt Martina im CMS – daten/produkte.json)
@@ -45,13 +45,15 @@ async function anfrage(request, env, cors) {
   if (d.website) return json({ ok: true }, 200, cors);
 
   const feld = (k, max) => String(d[k] ?? '').trim().slice(0, max);
-  const art = feld('art', 60);
-  const datum = feld('datum', 20);
-  const wuensche = feld('wuensche', 2000);
   const name = feld('name', 100);
-  const kontakt = feld('kontakt', 150);
+  const email = feld('email', 150);
+  const telefon = feld('telefon', 50);
+  const art = feld('art', 60);
+  const anlass = feld('anlass', 150);
+  const nachricht = feld('nachricht', 3000);
 
-  if (!art || !datum || !name || !kontakt) return json({ fehler: 'Bitte alle Pflichtfelder ausfüllen.' }, 400, cors);
+  if (!name || !email || !art || !nachricht) return json({ fehler: 'Bitte alle Pflichtfelder ausfüllen.' }, 400, cors);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ fehler: 'Bitte eine gültige E-Mail-Adresse angeben.' }, 400, cors);
 
   // einfacher Schutz gegen Massen-Absenden: 1 Anfrage pro 60 s und IP
   const ip = request.headers.get('CF-Connecting-IP') || 'unbekannt';
@@ -61,20 +63,20 @@ async function anfrage(request, env, cors) {
     await env.DATEN.put(key, '1', { expirationTtl: 60 });
   }
 
-  const istMail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(kontakt);
-  const datumSchoen = /^\d{4}-\d{2}-\d{2}$/.test(datum) ? datum.split('-').reverse().join('.') : datum;
 
   const html = `
     <div style="font-family:Arial,sans-serif;font-size:15px;color:#1F3A2B">
-      <h2 style="margin:0 0 12px">Neue Vorbestellung über die Website 🌸</h2>
+      <h2 style="margin:0 0 12px">Neue Anfrage über die Website 🌸</h2>
       <table cellpadding="6" style="border-collapse:collapse">
         <tr><td><b>Was:</b></td><td>${esc(art)}</td></tr>
-        <tr><td><b>Abholung am:</b></td><td>${esc(datumSchoen)}</td></tr>
+        <tr><td><b>Anlass / Termin:</b></td><td>${esc(anlass || '–')}</td></tr>
         <tr><td><b>Name:</b></td><td>${esc(name)}</td></tr>
-        <tr><td><b>Kontakt:</b></td><td>${esc(kontakt)}</td></tr>
+        <tr><td><b>E-Mail:</b></td><td>${esc(email)}</td></tr>
+        <tr><td><b>Telefon:</b></td><td>${esc(telefon || '–')}</td></tr>
       </table>
-      <p style="margin:16px 0 4px"><b>Wünsche:</b></p>
-      <p style="white-space:pre-wrap;margin:0;background:#F4F5EF;padding:12px;border-radius:8px">${esc(wuensche || '–')}</p>
+      <p style="margin:16px 0 4px"><b>Nachricht:</b></p>
+      <p style="white-space:pre-wrap;margin:0;background:#F4F5EF;padding:12px;border-radius:8px">${esc(nachricht)}</p>
+      <p style="font-size:13px;color:#6b7a6f">Einfach auf diese Mail antworten, dann geht die Antwort direkt an ${esc(name)}.</p>
     </div>`;
 
   const res = await fetch('https://api.resend.com/emails', {
@@ -83,9 +85,9 @@ async function anfrage(request, env, cors) {
     body: JSON.stringify({
       from: env.MAIL_FROM,
       to: env.MAIL_TO.split(',').map((s) => s.trim()),
-      subject: `Vorbestellung: ${art} – ${name}`,
+      subject: `Anfrage: ${art} – ${name}`,
       html,
-      ...(istMail ? { reply_to: kontakt } : {})
+      reply_to: email
     })
   });
 

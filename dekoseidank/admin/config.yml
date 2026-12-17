@@ -34,7 +34,7 @@ collections:
 
   # ----------------------------------------------------------
   - name: produkte
-    label: "🌸 Meine Stücke"
+    label: "🌸 Meine Beispiele"
     files:
       - name: produkte
         label: "Alle Kränze, Gestecke, Sträuße & Co."
@@ -53,10 +53,6 @@ collections:
                 widget: list
                 hint: "Das erste Foto ist das Hauptbild. Weitere Fotos erscheinen auf der Detailseite zum Durchklicken."
                 field: { name: bild, label: "Foto", widget: image }
-              - { name: preis, label: "Preis", widget: string, required: false, hint: "Mit Euro-Zeichen, z. B. 35 €  ·  leer lassen = kein Preis anzeigen" }
-              - { name: imSchrank, label: "Steht gerade im Schrank", widget: boolean, default: true, hint: "Eingeschaltet: erscheint oben unter „Jetzt im Schrank“." }
-              - { name: verkauft, label: "Verkauft", widget: boolean, default: false, hint: "Eingeschaltet: Schild „Verkauft“. Das Stück bleibt als Inspiration sichtbar." }
-              - { name: aufBestellung, label: "Gibt es auch auf Bestellung", widget: boolean, default: true }
               - name: art
                 label: "Art"
                 widget: select
@@ -100,7 +96,7 @@ collections:
         label: "Kontakt, Hinweise & Über mich"
         file: dekoseidank/daten/allgemein.json
         fields:
-          - { name: saisonHinweis, label: "Hinweis ganz oben", widget: string, required: false, hint: "z. B. Jetzt neu im Schrank: Osterdeko  ·  leer lassen = kein Hinweis" }
+          - { name: saisonHinweis, label: "Hinweis ganz oben", widget: string, required: false, hint: "z. B. Jetzt neu: Osterdeko  ·  leer lassen = kein Hinweis" }
           - { name: telefon, label: "Telefon", widget: string, required: false }
           - { name: email, label: "E-Mail", widget: string, required: false }
           - { name: ackerSaison, label: "Blumenacker – Saison", widget: string, required: false, hint: "z. B. Juni bis September  ·  leer lassen = keine Angabe" }
