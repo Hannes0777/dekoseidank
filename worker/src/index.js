@@ -1,10 +1,11 @@
 /**
  * dekoseidank-api – Cloudflare Worker
  *
- *  POST /anfrage   Vorbestell-Formular -> E-Mail an Martina (über Resend)
+ *  POST /anfrage   Anfrage-Formular -> E-Mail an Martina (über Resend)
  *  GET  /daten     die neuesten Insta-Posts für die Leiste unten (JSON)
+ *  GET  /posts     die neuesten Insta-Posts mit allen Bildern – daraus macht die
+ *                  GitHub Action (.github/workflows/instagram.yml) neue Beispiele
  *  cron            holt alle 30 min die neuesten Insta-Posts und legt sie in KV ab
- *  (Die Stücke selbst pflegt Martina im CMS – daten/produkte.json)
  *
  * Secrets (wrangler secret put …):  RESEND_API_KEY, IG_TOKEN (optional, erst nach Weihnachten)
  * Variablen (wrangler.toml):        MAIL_TO, MAIL_FROM, ALLOWED_ORIGINS
@@ -21,6 +22,7 @@ export default {
     try {
       if (url.pathname === '/anfrage' && request.method === 'POST') return await anfrage(request, env, cors);
       if (url.pathname === '/daten' && request.method === 'GET') return await daten(env, cors);
+      if (url.pathname === '/posts' && request.method === 'GET') return await kvJson(env, 'posts', cors);
       return json({ fehler: 'Nicht gefunden' }, 404, cors);
     } catch (err) {
       console.error(err);
@@ -45,13 +47,15 @@ async function anfrage(request, env, cors) {
   if (d.website) return json({ ok: true }, 200, cors);
 
   const feld = (k, max) => String(d[k] ?? '').trim().slice(0, max);
-  const art = feld('art', 60);
-  const datum = feld('datum', 20);
-  const wuensche = feld('wuensche', 2000);
   const name = feld('name', 100);
-  const kontakt = feld('kontakt', 150);
+  const email = feld('email', 150);
+  const telefon = feld('telefon', 50);
+  const art = feld('art', 60);
+  const anlass = feld('anlass', 150);
+  const nachricht = feld('nachricht', 3000);
 
-  if (!art || !datum || !name || !kontakt) return json({ fehler: 'Bitte alle Pflichtfelder ausfüllen.' }, 400, cors);
+  if (!name || !email || !art || !nachricht) return json({ fehler: 'Bitte alle Pflichtfelder ausfüllen.' }, 400, cors);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ fehler: 'Bitte eine gültige E-Mail-Adresse angeben.' }, 400, cors);
 
   // einfacher Schutz gegen Massen-Absenden: 1 Anfrage pro 60 s und IP
   const ip = request.headers.get('CF-Connecting-IP') || 'unbekannt';
@@ -61,20 +65,20 @@ async function anfrage(request, env, cors) {
     await env.DATEN.put(key, '1', { expirationTtl: 60 });
   }
 
-  const istMail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(kontakt);
-  const datumSchoen = /^\d{4}-\d{2}-\d{2}$/.test(datum) ? datum.split('-').reverse().join('.') : datum;
 
   const html = `
     <div style="font-family:Arial,sans-serif;font-size:15px;color:#1F3A2B">
-      <h2 style="margin:0 0 12px">Neue Vorbestellung über die Website 🌸</h2>
+      <h2 style="margin:0 0 12px">Neue Anfrage über die Website 🌸</h2>
       <table cellpadding="6" style="border-collapse:collapse">
         <tr><td><b>Was:</b></td><td>${esc(art)}</td></tr>
-        <tr><td><b>Abholung am:</b></td><td>${esc(datumSchoen)}</td></tr>
+        <tr><td><b>Anlass / Termin:</b></td><td>${esc(anlass || '–')}</td></tr>
         <tr><td><b>Name:</b></td><td>${esc(name)}</td></tr>
-        <tr><td><b>Kontakt:</b></td><td>${esc(kontakt)}</td></tr>
+        <tr><td><b>E-Mail:</b></td><td>${esc(email)}</td></tr>
+        <tr><td><b>Telefon:</b></td><td>${esc(telefon || '–')}</td></tr>
       </table>
-      <p style="margin:16px 0 4px"><b>Wünsche:</b></p>
-      <p style="white-space:pre-wrap;margin:0;background:#F4F5EF;padding:12px;border-radius:8px">${esc(wuensche || '–')}</p>
+      <p style="margin:16px 0 4px"><b>Nachricht:</b></p>
+      <p style="white-space:pre-wrap;margin:0;background:#F4F5EF;padding:12px;border-radius:8px">${esc(nachricht)}</p>
+      <p style="font-size:13px;color:#6b7a6f">Einfach auf diese Mail antworten, dann geht die Antwort direkt an ${esc(name)}.</p>
     </div>`;
 
   const res = await fetch('https://api.resend.com/emails', {
@@ -83,9 +87,9 @@ async function anfrage(request, env, cors) {
     body: JSON.stringify({
       from: env.MAIL_FROM,
       to: env.MAIL_TO.split(',').map((s) => s.trim()),
-      subject: `Vorbestellung: ${art} – ${name}`,
+      subject: `Anfrage: ${art} – ${name}`,
       html,
-      ...(istMail ? { reply_to: kontakt } : {})
+      reply_to: email
     })
   });
 
@@ -99,7 +103,11 @@ async function anfrage(request, env, cors) {
 /* ---------------- Daten für die Website ---------------- */
 
 async function daten(env, cors) {
-  const roh = env.DATEN ? await env.DATEN.get('daten') : null;
+  return kvJson(env, 'daten', cors);
+}
+
+async function kvJson(env, schluessel, cors) {
+  const roh = env.DATEN ? await env.DATEN.get(schluessel) : null;
   if (!roh) return json({ fehler: 'Noch keine Instagram-Daten' }, 404, cors);
   return new Response(roh, {
     headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=300' }
@@ -107,8 +115,8 @@ async function daten(env, cors) {
 }
 
 /* ---------------- Instagram ---------------- */
-// Holt die neuesten 6 Insta-Posts für die Leiste unten auf der Website.
-// (Die Stücke selbst pflegt Martina im CMS.)
+// Holt die neuesten Insta-Posts: 6 davon für die Leiste unten auf der Website,
+// alle mit sämtlichen Bildern für den automatischen Import als Beispiele.
 
 async function instagramAktualisieren(env) {
   // Token: zuerst aus KV (dort liegt der zuletzt erneuerte), sonst aus dem Secret
@@ -149,6 +157,27 @@ async function instagramAktualisieren(env) {
     .slice(0, 6);
 
   await env.DATEN.put('daten', JSON.stringify({ aktualisiert: new Date().toISOString(), feed }));
+
+  // Für den Import: bei Karussell-Posts alle Bilder holen (Videos -> Vorschaubild)
+  const mitBildern = [];
+  for (const p of posts) {
+    let bilder = [p.media_type === 'VIDEO' ? p.thumbnail_url : p.media_url];
+    if (p.media_type === 'CAROUSEL_ALBUM') {
+      const k = await fetch(`https://graph.instagram.com/${p.id}/children?fields=media_type,media_url,thumbnail_url&access_token=${token}`);
+      if (k.ok) {
+        const { data = [] } = await k.json();
+        bilder = data.map((c) => (c.media_type === 'VIDEO' ? c.thumbnail_url : c.media_url));
+      }
+    }
+    mitBildern.push({
+      id: p.id,
+      caption: p.caption || '',
+      permalink: p.permalink,
+      timestamp: p.timestamp,
+      bilder: bilder.filter(Boolean)
+    });
+  }
+  await env.DATEN.put('posts', JSON.stringify({ aktualisiert: new Date().toISOString(), posts: mitBildern }));
 }
 
 /** erste Textzeile ohne Hashtags/Emojis als Bildbeschreibung */

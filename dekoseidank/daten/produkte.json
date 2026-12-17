@@ -7,13 +7,13 @@
       "beschreibung": "[Ein paar Sätze von Martina: wie lange sie daran sitzt, woher die Zapfen kommen, wie man ihn pflegt …]",
       "material": "Zapfen, Beeren, Moos, Holzsterne, Kugeln, Schleifenband",
       "groesse": "[z. B. ca. 35 cm Durchmesser]",
-      "preis": "[PREIS] €",
-      "art": "Kränze",
+      "kategorien": [
+        "Kränze"
+      ],
       "saison": "Winter",
-      "imSchrank": true,
-      "verkauft": false,
-      "aufBestellung": true,
-      "bilder": ["fotos/zapfenkranz.jpg"]
+      "bilder": [
+        "fotos/zapfenkranz.jpg"
+      ]
     },
     {
       "id": "gesteck-rote-kerze",
@@ -22,13 +22,14 @@
       "beschreibung": "[Text von Martina]",
       "material": "Nordmanntanne, Thuja, Zapfen, Kugeln, Beeren, Birkenrinde, Kerze",
       "groesse": "[Größe]",
-      "preis": "[PREIS] €",
-      "art": "Gestecke",
+      "kategorien": [
+        "Gestecke"
+      ],
       "saison": "Winter",
-      "imSchrank": true,
-      "verkauft": false,
-      "aufBestellung": true,
-      "bilder": ["fotos/gesteck-rote-kerze.jpg", "fotos/adventsgesteck-orangen.jpg"]
+      "bilder": [
+        "fotos/gesteck-rote-kerze.jpg",
+        "fotos/adventsgesteck-orangen.jpg"
+      ]
     },
     {
       "id": "holzbretter-stern-herz",
@@ -37,13 +38,13 @@
       "beschreibung": "[Text von Martina]",
       "material": "Holz mit Rinde, Zapfen, getrocknete Orangen, Draht, Schleifenband",
       "groesse": "[Höhe der Bretter]",
-      "preis": "[PREIS] €",
-      "art": "Holz & Hängedeko",
+      "kategorien": [
+        "Holz & Hängedeko"
+      ],
       "saison": "Winter",
-      "imSchrank": true,
-      "verkauft": false,
-      "aufBestellung": true,
-      "bilder": ["fotos/holzbretter-herzen.jpg"]
+      "bilder": [
+        "fotos/holzbretter-herzen.jpg"
+      ]
     },
     {
       "id": "tuerkranz-holzstern",
@@ -52,13 +53,13 @@
       "beschreibung": "[Text von Martina]",
       "material": "Filz, Tanne, Zapfen, Kugeln, Holzstern, Glöckchen, Satinband",
       "groesse": "[Durchmesser]",
-      "preis": "[PREIS] €",
-      "art": "Kränze",
+      "kategorien": [
+        "Kränze"
+      ],
       "saison": "Winter",
-      "imSchrank": true,
-      "verkauft": true,
-      "aufBestellung": true,
-      "bilder": ["fotos/tuerkranz-stern.jpg"]
+      "bilder": [
+        "fotos/tuerkranz-stern.jpg"
+      ]
     },
     {
       "id": "adventsgesteck-orangen",
@@ -67,13 +68,13 @@
       "beschreibung": "[Text von Martina]",
       "material": "Tanne, Zapfen, Orangenscheiben, Zimtstangen, Kugeln, Holzsterne, LED-Kerze",
       "groesse": "[Länge]",
-      "preis": "[PREIS] €",
-      "art": "Gestecke",
+      "kategorien": [
+        "Gestecke"
+      ],
       "saison": "Winter",
-      "imSchrank": false,
-      "verkauft": false,
-      "aufBestellung": true,
-      "bilder": ["fotos/adventsgesteck-orangen.jpg"]
+      "bilder": [
+        "fotos/adventsgesteck-orangen.jpg"
+      ]
     },
     {
       "id": "gerbera-holzstamm",
@@ -82,13 +83,13 @@
       "beschreibung": "[Text von Martina]",
       "material": "Gerbera, Rosen, Nelken, Chrysanthemen, Schleierkraut, Holzscheibe",
       "groesse": "[Größe]",
-      "preis": "[PREIS] €",
-      "art": "Sträuße",
+      "kategorien": [
+        "Sträuße"
+      ],
       "saison": "Sommer",
-      "imSchrank": false,
-      "verkauft": false,
-      "aufBestellung": true,
-      "bilder": ["fotos/gerbera-holzstamm.jpg"]
+      "bilder": [
+        "fotos/gerbera-holzstamm.jpg"
+      ]
     },
     {
       "id": "narzissen-wollkranz",
@@ -97,13 +98,13 @@
       "beschreibung": "[Text von Martina]",
       "material": "Filzwolle, Narzissenzwiebeln, Moos, Flechten, Zweige",
       "groesse": "[Durchmesser]",
-      "preis": "[PREIS] €",
-      "art": "Gestecke",
+      "kategorien": [
+        "Gestecke"
+      ],
       "saison": "Frühling",
-      "imSchrank": false,
-      "verkauft": false,
-      "aufBestellung": true,
-      "bilder": ["fotos/narzissen-wollkranz.jpg"]
+      "bilder": [
+        "fotos/narzissen-wollkranz.jpg"
+      ]
     },
     {
       "id": "osterhasen-nest",
@@ -112,13 +113,13 @@
       "beschreibung": "[Text von Martina]",
       "material": "Wolle, Zweige, Holzscheibe, Keramikhase, Wachteleier, Federn, Moos",
       "groesse": "[Größe]",
-      "preis": "[PREIS] €",
-      "art": "Gestecke",
+      "kategorien": [
+        "Gestecke"
+      ],
       "saison": "Frühling",
-      "imSchrank": false,
-      "verkauft": false,
-      "aufBestellung": true,
-      "bilder": ["fotos/osterhasen.jpg"]
+      "bilder": [
+        "fotos/osterhasen.jpg"
+      ]
     },
     {
       "id": "herbstkranz-aehren",
@@ -127,13 +128,13 @@
       "beschreibung": "[Text von Martina]",
       "material": "Wolle, Ähren, Mohnkapseln, Zapfen, Hagebutten, Islandmoos",
       "groesse": "[Durchmesser]",
-      "preis": "[PREIS] €",
-      "art": "Kränze",
+      "kategorien": [
+        "Kränze"
+      ],
       "saison": "Herbst",
-      "imSchrank": false,
-      "verkauft": false,
-      "aufBestellung": true,
-      "bilder": ["fotos/herbstkranz.jpg"]
+      "bilder": [
+        "fotos/herbstkranz.jpg"
+      ]
     },
     {
       "id": "love-ring-hortensien",
@@ -142,13 +143,13 @@
       "beschreibung": "[Text von Martina]",
       "material": "Metallring, Schriftzug, Hortensien, Heide, Band",
       "groesse": "[Durchmesser]",
-      "preis": "[PREIS] €",
-      "art": "Holz & Hängedeko",
+      "kategorien": [
+        "Holz & Hängedeko"
+      ],
       "saison": "Sommer",
-      "imSchrank": false,
-      "verkauft": false,
-      "aufBestellung": true,
-      "bilder": ["fotos/love-ring.jpg"]
+      "bilder": [
+        "fotos/love-ring.jpg"
+      ]
     },
     {
       "id": "herz-wollziest",
@@ -157,13 +158,13 @@
       "beschreibung": "[Text von Martina]",
       "material": "Wollziest (Eselsohr), Strohrömer, Kupferdraht",
       "groesse": "[Größe]",
-      "preis": "[PREIS] €",
-      "art": "Kränze",
+      "kategorien": [
+        "Kränze"
+      ],
       "saison": "Sommer",
-      "imSchrank": false,
-      "verkauft": false,
-      "aufBestellung": true,
-      "bilder": ["fotos/herz-wollziest.jpg"]
+      "bilder": [
+        "fotos/herz-wollziest.jpg"
+      ]
     },
     {
       "id": "geburtstagskrone",
@@ -172,13 +173,13 @@
       "beschreibung": "[Text von Martina]",
       "material": "Wollfilz, Nadelfilz-Motive",
       "groesse": "Größenverstellbar",
-      "preis": "[PREIS] €",
-      "art": "Filz & Feste",
+      "kategorien": [
+        "Filz & Feste"
+      ],
       "saison": "Ganzjährig",
-      "imSchrank": false,
-      "verkauft": false,
-      "aufBestellung": true,
-      "bilder": ["fotos/geburtstagskrone.jpg"]
+      "bilder": [
+        "fotos/geburtstagskrone.jpg"
+      ]
     }
   ]
 }

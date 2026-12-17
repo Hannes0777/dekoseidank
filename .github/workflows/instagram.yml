@@ -1,0 +1,44 @@
+name: Instagram -> Beispiele
+
+# Holt alle 30 Minuten neue Insta-Posts (über den Worker) und legt sie als Beispiele an.
+# Tut nichts, solange die Repo-Variable API_URL fehlt oder Instagram nicht verbunden ist.
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: instagram
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Neue Posts holen
+        env:
+          API_URL: ${{ vars.API_URL }}
+          IMPORT_AB: ${{ vars.IMPORT_AB }}
+        run: node scripts/insta-import.mjs
+      - name: Speichern und Seite neu veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then echo "Nichts Neues."; exit 0; fi
+          git config user.name "dekoseidank-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dekoseidank
+          git commit -m "Neu von Instagram"
+          git pull --rebase origin ${{ github.ref_name }}
+          git push
+          # Ein Push mit dem Actions-Token startet keine anderen Workflows, darum hier anstoßen:
+          gh workflow run pages.yml --ref ${{ github.ref_name }}

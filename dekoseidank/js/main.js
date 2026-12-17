@@ -1,7 +1,7 @@
 /* =========================================================
    Deko sei Dank – main.js
    Inhalte kommen aus daten/*.json (gepflegt im CMS unter /admin):
-     produkte.json   alle Stücke (Schrank, Inspiration, Produktseiten)
+     produkte.json   alle Beispiele (Übersicht und Detailseiten)
      termine.json    Märkte
      allgemein.json  Kontakt, Saison-Hinweis, Über-mich-Text …
    Optional: Instagram-Leiste über den Worker (CONFIG.API_URL).
@@ -39,6 +39,7 @@ const ladeJson = (pfad) => fetch(pfad, { cache: 'no-cache' }).then((r) => (r.ok 
 const slug = (t) => String(t).toLowerCase()
   .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
   .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const kategorienVon = (p) => (Array.isArray(p.kategorien) ? p.kategorien : p.art ? [p.art] : []);
 const produktLink = (p) => `produkt.html?id=${encodeURIComponent(p.id)}`;
 const istPlatzhalter = (t) => !t || /^\s*\[[^\]]*\]\s*(€)?\s*$/s.test(t);
 // Bilder aus dem CMS können mit oder ohne führenden Slash kommen
@@ -81,8 +82,6 @@ function fuelleAllgemein(a) {
     if (a.saisonHinweis) hinweis.textContent = a.saisonHinweis;
     else hinweis.hidden = true;
   }
-  const acker = document.getElementById('acker-saison');
-  if (acker && a.ackerSaison) { acker.textContent = 'Saison: ' + a.ackerSaison; acker.hidden = false; }
   const ueber = document.getElementById('ueber-mich');
   if (ueber && a.ueberMich) ueber.textContent = a.ueberMich;
   const foto = document.querySelector('.about-photo');
@@ -93,17 +92,13 @@ function fuelleAllgemein(a) {
   }
 }
 
-/* ---------- Karten ---------- */
+/* ---------- Karten & Kacheln ---------- */
 function produktKarte(p, i) {
-  return el('a', { class: 'card' + (p.verkauft ? ' is-sold' : ''), href: produktLink(p), style: `background:${PASTELL[i % PASTELL.length]}` },
-    el('div', { class: 'card-img' },
-      el('img', { src: bildPfad(p.bilder?.[0]), alt: p.name, loading: 'lazy' }),
-      p.verkauft ? el('span', { class: 'sold-tag' }, 'Verkauft') : null
-    ),
+  return el('a', { class: 'card', href: produktLink(p), style: `background:${PASTELL[i % PASTELL.length]}` },
+    el('div', { class: 'card-img' }, el('img', { src: bildPfad(p.bilder?.[0]), alt: p.name, loading: 'lazy' })),
     el('div', { class: 'card-body' },
       el('h3', {}, p.name),
-      p.material ? el('p', { class: 'material' }, p.material) : null,
-      p.preis ? el('p', { class: 'price' }, p.preis) : null
+      p.material ? el('p', { class: 'material' }, p.material) : null
     )
   );
 }
@@ -117,14 +112,12 @@ function galerieKachel(p, i) {
 
 /* ---------- Startseite ---------- */
 function renderSchrank(produkte) {
+  const bereich = document.getElementById('schrank');
   const ziel = document.getElementById('schrank-liste');
-  if (!ziel) return;
+  if (!bereich || !ziel) return;
+  const imSchrank = produkte.filter((p) => p.imSchrank).slice(0, 8);
+  bereich.hidden = !imSchrank.length; // nichts im Schrank -> Abschnitt ausblenden
   ziel.innerHTML = '';
-  const imSchrank = produkte.filter((p) => p.imSchrank);
-  if (!imSchrank.length) {
-    ziel.append(el('p', { class: 'empty-note' }, 'Gerade wird neu eingeräumt. Schauen Sie bald wieder vorbei!'));
-    return;
-  }
   imSchrank.forEach((p, i) => ziel.append(produktKarte(p, i)));
 }
 
@@ -150,7 +143,7 @@ function initInspiration(produkte) {
     chips(artBox, ARTEN, 'art');
     chips(saisonBox, SAISONS, 'saison');
     const treffer = produkte.filter((p) =>
-      (zustand.art === 'Alle' || p.art === zustand.art) &&
+      (zustand.art === 'Alle' || kategorienVon(p).includes(zustand.art)) &&
       (zustand.saison === 'Alle' || p.saison === zustand.saison || p.saison === 'Ganzjährig')
     );
     galerie.innerHTML = '';
@@ -169,7 +162,7 @@ function renderTermine(termine) {
     .filter((t) => !t.datum || t.datum >= heute)
     .sort((a, b) => String(a.datum).localeCompare(String(b.datum)));
   if (!kommende.length) {
-    ziel.append(el('div', { class: 'termin' }, 'Gerade stehen keine Märkte an. Der Schrank ist aber jeden Tag für Sie offen!'));
+    ziel.append(el('div', { class: 'termin' }, 'Gerade stehen keine Märkte an. Anfragen können Sie trotzdem jederzeit.'));
     return;
   }
   kommende.forEach((t) => {
@@ -210,18 +203,20 @@ async function renderFeed(produkte) {
 }
 
 /* ---------- Anfrage-Formular ---------- */
-function initFormular(allgemein) {
+function initFormular(allgemein, produkte) {
   const form = document.getElementById('anfrage-form');
   if (!form) return;
   const status = document.getElementById('form-status');
 
-  // von der Produktseite kommend: Wunsch vorausfüllen
-  const produkt = new URLSearchParams(location.search).get('produkt');
-  if (produkt) {
-    form.wuensche.value = `Ich hätte gern etwas Ähnliches wie „${produkt}“.\n`;
-    if (/kranz|gesteck/i.test(produkt)) form.art.value = 'Kranz / Gesteck';
-    else if (/strau/i.test(produkt)) form.art.value = 'Blumenstrauß';
-    else form.art.value = 'Etwas anderes';
+  // von einer Beispielseite kommend: Kategorie und Text vorausfüllen
+  const id = new URLSearchParams(location.search).get('beispiel');
+  const p = id && produkte.find((x) => x.id === id);
+  if (p) {
+    const kat = kategorienVon(p)[0];
+    form.art.value = [...form.art.options].some((o) => o.value === kat) ? kat : 'Etwas anderes';
+    form.nachricht.value =
+      `Hallo Martina,\n\nmir gefällt „${p.name}“ sehr gut. Ich hätte gern etwas Ähnliches.\n\n` +
+      'Farben: \nGröße: \nSonstige Wünsche: ';
   }
 
   form.addEventListener('submit', async (e) => {
@@ -250,8 +245,8 @@ function initFormular(allgemein) {
     }
 
     // Fallback ohne Worker: E-Mail-Programm öffnen
-    const text = `Hallo Martina,\n\nich hätte gern: ${d.art}\nAbholung am: ${d.datum}\n\nWünsche:\n${d.wuensche || '-'}\n\nName: ${d.name}\nKontakt: ${d.kontakt}`;
-    location.href = `mailto:${istPlatzhalter(allgemein.email) ? '' : allgemein.email}?subject=${encodeURIComponent('Vorbestellung: ' + d.art)}&body=${encodeURIComponent(text)}`;
+    const text = `Hallo Martina,\n\nmeine Anfrage: ${d.art}\nAnlass / Termin: ${d.anlass || '-'}\n\n${d.nachricht}\n\nName: ${d.name}\nE-Mail: ${d.email}\nTelefon: ${d.telefon || '-'}`;
+    location.href = `mailto:${istPlatzhalter(allgemein.email) ? '' : allgemein.email}?subject=${encodeURIComponent('Anfrage: ' + d.art)}&body=${encodeURIComponent(text)}`;
   });
 }
 
@@ -274,7 +269,7 @@ function renderProduktseite(produkte) {
   if (!p) { document.getElementById('nicht-gefunden').hidden = false; return; }
 
   document.title = `${p.name} – Deko sei Dank`;
-  document.querySelector('meta[name="description"]')?.setAttribute('content', p.kurztext || p.name);
+  document.querySelector('meta[name="description"]')?.setAttribute('content', p.kurztext || (p.beschreibung || '').slice(0, 160) || p.name);
 
   const bilder = (p.bilder || []).map(bildPfad).filter(Boolean);
   const haupt = document.getElementById('hauptbild');
@@ -298,28 +293,29 @@ function renderProduktseite(produkte) {
     thumbs.hidden = true;
   }
 
-  document.getElementById('p-kicker').textContent = [p.art, p.saison].filter(Boolean).join(' · ');
+  document.getElementById('p-kicker').textContent = [...kategorienVon(p), p.saison].filter(Boolean).join(' · ');
   document.getElementById('p-name').textContent = p.name;
-  document.getElementById('p-preis').textContent = p.preis || '';
   document.getElementById('p-kurztext').textContent = p.kurztext || '';
   const beschr = document.getElementById('p-beschreibung');
   if (p.beschreibung) beschr.textContent = p.beschreibung; else beschr.hidden = true;
-
-  const status = document.getElementById('p-status');
-  if (p.verkauft) status.append(el('span', { class: 'status status-weg' }, 'Leider schon verkauft'));
-  else if (p.imSchrank) status.append(el('span', { class: 'status status-da' }, 'Gerade im Schrank'));
-  if (p.aufBestellung) status.append(el('span', { class: 'status status-bestellung' }, 'Auf Bestellung erhältlich'));
 
   const details = document.getElementById('p-details');
   [['Material', p.material], ['Größe', p.groesse]].forEach(([k, v]) => {
     if (v) details.append(el('dt', {}, k), el('dd', {}, v));
   });
 
-  document.getElementById('p-anfrage').href = `index.html?produkt=${encodeURIComponent(p.name)}#vorbestellen`;
+  document.getElementById('p-anfrage').href = `index.html?beispiel=${encodeURIComponent(p.id)}#anfrage`;
+  if (p.imSchrank) {
+    document.getElementById('p-status').append(el('span', { class: 'status status-da' }, 'Steht gerade im Schrank'));
+    const zweiter = document.getElementById('p-zweiter');
+    zweiter.textContent = 'Zum Schrank';
+    zweiter.href = 'index.html#anfahrt';
+  }
   document.getElementById('produkt').hidden = false;
 
-  const aehnlich = produkte.filter((x) => x.id !== p.id && x.art === p.art)
-    .concat(produkte.filter((x) => x.id !== p.id && x.art !== p.art && x.saison === p.saison))
+  const gleicheKat = (x) => kategorienVon(x).some((k) => kategorienVon(p).includes(k));
+  const aehnlich = produkte.filter((x) => x.id !== p.id && gleicheKat(x))
+    .concat(produkte.filter((x) => x.id !== p.id && !gleicheKat(x) && x.saison === p.saison))
     .slice(0, 4);
   if (aehnlich.length) {
     const ziel = document.getElementById('aehnlich');
@@ -345,7 +341,7 @@ async function start() {
     .map((p) => {
       // Platzhalter wie "[PREIS] €" oder "[Text von Martina]" nicht anzeigen
       const q = { ...p, id: p.id || slug(p.name) };
-      for (const k of ['preis', 'kurztext', 'beschreibung', 'material', 'groesse']) if (istPlatzhalter(q[k])) q[k] = '';
+      for (const k of ['kurztext', 'beschreibung', 'material', 'groesse']) if (istPlatzhalter(q[k])) q[k] = '';
       return q;
     });
 
@@ -356,13 +352,13 @@ async function start() {
     return;
   }
 
-  initFormular(allgemein);
+  initFormular(allgemein, produkte);
   renderSchrank(produkte);
   initInspiration(produkte);
   renderTermine(term.termine || []);
   renderFeed(produkte);
 
-  // nach dem Nachladen zum Anker springen (z. B. von der Produktseite zu #vorbestellen)
+  // nach dem Nachladen zum Anker springen (z. B. von der Produktseite zu #anfrage)
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }
 
