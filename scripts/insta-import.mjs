@@ -6,7 +6,8 @@
  * ein Beispiel in dekoseidank/daten/produkte.json und speichert die Fotos in
  * dekoseidank/fotos/insta/. Den Commit und das Neu-Veröffentlichen macht der Workflow.
  *
- * Kategorie und Saison werden aus Hashtags und Text erkannt (siehe KATEGORIEN unten).
+ * Kategorie und Saison kommen aus den Hashtags (siehe KATEGORIEN unten), z. B. #kranz #frühling.
+ * Erste Zeile = Name, der Rest (ohne Hashtags) = Beschreibung.
  * Korrekturen macht Martina einfach im CMS. Ein Post mit #nichtaufwebsite wird übersprungen.
  * Einmal übernommene Posts merkt sich daten/insta-importiert.json: Was im CMS gelöscht
  * wird, kommt also nicht wieder.
@@ -24,49 +25,52 @@ const FOTO_ORDNER = new URL('fotos/insta/', WURZEL);
 const MAX_BILDER_PRO_POST = 6;
 const UEBERSPRINGEN = /#nichtaufwebsite\b/i;
 
-// Kategorie -> Suchwörter (als Hashtag oder im Text, klein geschrieben)
+// Hashtag -> Kategorie / Saison (klein geschrieben, ohne #). Mehrere Hashtags = mehrere Kategorien.
+// Beispiel-Post:  "Osterkranz mit Moos / Gebunden aus … / #kranz #frühling"
 export const KATEGORIEN = {
-  'Kränze': ['kranz', 'kränze', 'türkranz', 'adventskranz', 'wreath'],
-  'Gestecke': ['gesteck', 'gestecke', 'tischdeko', 'tischgesteck', 'adventsgesteck'],
-  'Sträuße': ['strauß', 'strauss', 'sträuße', 'blumenstrauß', 'bouquet'],
-  'Holz & Hängedeko': ['holz', 'holzdeko', 'hängedeko', 'baumscheibe', 'treibholz', 'holzstern', 'holzsterne'],
-  'Filz & Feste': ['filz', 'geburtstag', 'taufe', 'kommunion', 'konfirmation', 'hochzeit', 'fest', 'feste']
+  'Kränze': ['kranz', 'kränze', 'kraenze'],
+  'Gestecke': ['gesteck', 'gestecke', 'tischdeko'],
+  'Sträuße': ['strauß', 'strauss', 'sträuße', 'straeusse', 'blumenstrauß'],
+  'Holz & Hängedeko': ['holz', 'holzdeko', 'hängedeko', 'haengedeko'],
+  'Filz & Feste': ['filz', 'feste', 'fest']
 };
-const SAISON_WOERTER = {
-  'Frühling': ['frühling', 'oster', 'ostern', 'spring'],
-  'Sommer': ['sommer', 'summer'],
-  'Herbst': ['herbst', 'herbstdeko', 'erntedank', 'autumn'],
-  'Winter': ['winter', 'advent', 'adventszeit', 'weihnachten', 'weihnachtsdeko', 'christmas']
+const SAISONS = {
+  'Frühling': ['frühling', 'fruehling', 'ostern'],
+  'Sommer': ['sommer'],
+  'Herbst': ['herbst'],
+  'Winter': ['winter', 'advent', 'weihnachten'],
+  'Ganzjährig': ['ganzjährig', 'ganzjaehrig']
 };
 
 /* ---------- Post -> Beispiel ---------- */
 
 export function beispielAus(post, bilder) {
   const caption = post.caption || '';
-  const woerter = [...new Set(caption.toLowerCase().match(/\p{L}+/gu) || [])];
-  // auch zusammengesetzte Wörter: "Osterkranz" -> kranz, "Holzherz" -> holz
-  const trifft = (wort, w) => wort === w || (w.length >= 4 && (wort.endsWith(w) || wort.startsWith(w)));
-  const passt = (liste) => liste.some((w) => woerter.some((wort) => trifft(wort, w)));
+  const tags = new Set((caption.toLowerCase().match(/#[\p{L}\d_]+/gu) || []).map((t) => t.slice(1)));
+  const passt = (liste) => liste.some((w) => tags.has(w));
 
   const kategorien = Object.entries(KATEGORIEN).filter(([, l]) => passt(l)).map(([k]) => k);
-  const saison = Object.entries(SAISON_WOERTER).find(([, l]) => passt(l))?.[0] || saisonAusDatum(post.timestamp);
+  const saison = Object.entries(SAISONS).find(([, l]) => passt(l))?.[0] || 'Ganzjährig';
 
   const zeilen = caption.split('\n').map((z) => z.trim());
   const istMaterial = (z) => /^material(ien)?\s*:/i.test(z);
   const material = ohneHashtags((zeilen.find(istMaterial) || '').replace(/^material(ien)?\s*:\s*/i, ''));
   const name = titelAus(caption) || 'Neues von Deko sei Dank';
-  const kurztext = zeilen
+  // alles nach der ersten Zeile (ohne Hashtags) ist die Beschreibung
+  const ersteZeile = zeilen.findIndex((z) => ohneHashtags(z).length > 2);
+  const beschreibung = zeilen
+    .slice(ersteZeile + 1)
     .filter((z) => !istMaterial(z))
     .map(ohneHashtags)
-    .filter((z) => z && z !== name)
-    .join(' ')
-    .slice(0, 400);
+    .filter(Boolean)
+    .join('\n')
+    .slice(0, 2000);
 
   return {
     id: slug(name),
     name,
-    kurztext,
-    beschreibung: '',
+    kurztext: '',
+    beschreibung,
     material,
     groesse: '',
     kategorien,
@@ -74,14 +78,6 @@ export function beispielAus(post, bilder) {
     bilder,
     instagram: post.permalink || ''
   };
-}
-
-function saisonAusDatum(ts) {
-  const m = new Date(ts || Date.now()).getMonth() + 1;
-  if (m >= 3 && m <= 5) return 'Frühling';
-  if (m >= 6 && m <= 8) return 'Sommer';
-  if (m >= 9 && m <= 11) return 'Herbst';
-  return 'Winter';
 }
 
 const ohneHashtags = (z) => z

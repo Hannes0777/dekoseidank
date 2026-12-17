@@ -248,7 +248,7 @@ function renderProduktseite(produkte) {
   if (!p) { document.getElementById('nicht-gefunden').hidden = false; return; }
 
   document.title = `${p.name} – Deko sei Dank`;
-  document.querySelector('meta[name="description"]')?.setAttribute('content', p.kurztext || p.name);
+  document.querySelector('meta[name="description"]')?.setAttribute('content', p.kurztext || (p.beschreibung || '').slice(0, 160) || p.name);
 
   const bilder = (p.bilder || []).map(bildPfad).filter(Boolean);
   const haupt = document.getElementById('hauptbild');

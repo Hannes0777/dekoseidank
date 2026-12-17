@@ -247,3 +247,4 @@ h1 { font-family: var(--font-head); font-weight: 700; font-size: clamp(40px, 5.5
   .feed a { padding: 5px; border-radius: 14px; }
   .filter-label { width: 100%; }
 }
+#p-beschreibung { white-space: pre-line; }

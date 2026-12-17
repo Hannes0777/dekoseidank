@@ -43,12 +43,18 @@ Der Token wird alle 20 Tage automatisch erneuert (in KV gespeichert).
 - **Jeder neue Post wird automatisch ein neues Beispiel** auf der Website (GitHub Action `.github/workflows/instagram.yml`,
   Skript `scripts/insta-import.mjs`). Fotos (auch alle Bilder eines Karussells) werden ins Repo kopiert,
   danach wird die Seite neu veröffentlicht. Dauert nach dem Posten höchstens ca. 1 Stunde.
-- Aus dem Post wird: **erste Zeile = Name**, restlicher Text = Kurzbeschreibung,
-  eine Zeile `Material: Zapfen, Moos` = Materialien.
-- **Kategorien** (auch mehrere) werden aus Wörtern und Hashtags erkannt, z. B. Kranz/#osterkranz → Kränze,
-  Gesteck/Tischdeko → Gestecke, Strauß → Sträuße, Holz… → Holz & Hängedeko, Filz/Geburtstag/Taufe/Hochzeit → Filz & Feste.
-  Die Wortlisten stehen oben in `scripts/insta-import.mjs`.
-- **Saison** aus Wörtern wie Ostern/Advent/Herbst, sonst aus dem Monat des Posts.
+- So postet Martina:
+  ```
+  Osterkranz mit Moos
+  Gebunden aus Weidenzweigen, Moos und kleinen Eiern.
+  Material: Weide, Moos, Wachteleier
+  #kranz #frühling
+  ```
+  **Erste Zeile = Name**, der Rest = Beschreibung (Hashtags fliegen raus), eine Zeile `Material: …` = Materialien.
+- **Kategorien per Hashtag** (auch mehrere): `#kranz` → Kränze, `#gesteck` → Gestecke, `#strauss` → Sträuße,
+  `#holz` → Holz & Hängedeko, `#filz` / `#feste` → Filz & Feste.
+- **Saison per Hashtag**: `#frühling`, `#sommer`, `#herbst`, `#winter` (ohne Saison-Hashtag: Ganzjährig).
+  Weitere Schreibweisen stehen oben in `scripts/insta-import.mjs`.
 - Ein Post mit **#nichtaufwebsite** wird nicht übernommen.
 - Passt etwas nicht, ändert Martina es im CMS unter `/admin`. Gelöschte Beispiele kommen nicht wieder
   (übernommene Posts stehen in `daten/insta-importiert.json`).
