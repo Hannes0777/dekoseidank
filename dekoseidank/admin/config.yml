@@ -44,7 +44,7 @@ collections:
             label: "Stücke"
             label_singular: "Stück"
             widget: list
-            summary: "{{name}} – {{art}}"
+            summary: "{{name}}"
             hint: "Neue Stücke mit „Hinzufügen“ anlegen. Die Reihenfolge lässt sich per Ziehen ändern: Was oben steht, kommt auf der Website zuerst."
             fields:
               - { name: name, label: "Name", widget: string, hint: "z. B. Adventskranz aus Zapfen" }
@@ -53,9 +53,12 @@ collections:
                 widget: list
                 hint: "Das erste Foto ist das Hauptbild. Weitere Fotos erscheinen auf der Detailseite zum Durchklicken."
                 field: { name: bild, label: "Foto", widget: image }
-              - name: art
-                label: "Art"
+              - name: kategorien
+                label: "Kategorien"
                 widget: select
+                multiple: true
+                required: false
+                hint: "Eine oder mehrere. Bei Instagram-Posts wird das automatisch vorausgefüllt."
                 options: ["Kränze", "Gestecke", "Sträuße", "Holz & Hängedeko", "Filz & Feste"]
               - name: saison
                 label: "Saison"
@@ -66,6 +69,7 @@ collections:
               - { name: beschreibung, label: "Mehr dazu (optional)", widget: text, required: false, hint: "Zum Beispiel Pflegetipps oder wie es entstanden ist." }
               - { name: material, label: "Materialien", widget: string, required: false, hint: "Mit Komma trennen, z. B. Zapfen, Moos, Beeren" }
               - { name: groesse, label: "Größe", widget: string, required: false, hint: "z. B. ca. 35 cm Durchmesser" }
+              - { name: instagram, label: "Instagram-Post", widget: string, required: false, hint: "Wird bei automatisch übernommenen Posts eingetragen. Nicht löschen, sonst kommt der Post wieder." }
               - { name: id, label: "Kurzname für den Link (optional)", widget: string, required: false, hint: "Wird automatisch aus dem Namen gemacht, wenn leer. Nur ändern, wenn du weißt warum." }
 
   # ----------------------------------------------------------
@@ -99,6 +103,5 @@ collections:
           - { name: saisonHinweis, label: "Hinweis ganz oben", widget: string, required: false, hint: "z. B. Jetzt neu: Osterdeko  ·  leer lassen = kein Hinweis" }
           - { name: telefon, label: "Telefon", widget: string, required: false }
           - { name: email, label: "E-Mail", widget: string, required: false }
-          - { name: ackerSaison, label: "Blumenacker – Saison", widget: string, required: false, hint: "z. B. Juni bis September  ·  leer lassen = keine Angabe" }
           - { name: ueberMich, label: "Über mich – Text", widget: text }
           - { name: fotoMartina, label: "Foto von mir", widget: image, required: false }

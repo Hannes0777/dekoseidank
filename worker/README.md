@@ -31,11 +31,25 @@ Testen: `npx wrangler tail` zeigt Logs live.
 4. `npx wrangler secret put IG_TOKEN` → Token einfügen
 5. Warten (max. 30 min) oder sofort auslösen: Cloudflare Dashboard → Worker → Triggers → Cron „Trigger“
 6. `https://dekoseidank-api.<dein-name>.workers.dev/daten` aufrufen → JSON mit Posts? Läuft.
+7. GitHub → Repo → Settings → Secrets and variables → Actions → Tab **Variables**:
+   - `API_URL` = `https://dekoseidank-api.<dein-name>.workers.dev`
+   - optional `IMPORT_AB` = z. B. `2026-12-24` (ältere Posts werden dann nicht übernommen; leer = die letzten 12 Posts kommen beim ersten Lauf alle rein)
+8. GitHub → Actions → „Instagram -> Beispiele“ → *Run workflow* zum Testen. Danach läuft es alle 30 Minuten von selbst.
 
 Der Token wird alle 20 Tage automatisch erneuert (in KV gespeichert).
 
 ## Was Insta macht
 
-Die 6 neuesten Posts erscheinen unten auf der Website in der Instagram-Leiste (mit Link zum Post).
-Martina postet einfach wie immer, ohne besondere Hashtags.
-Die Stücke selbst (Schrank, Inspiration, Produktseiten) pflegt sie im CMS unter `/admin`.
+- **Jeder neue Post wird automatisch ein neues Beispiel** auf der Website (GitHub Action `.github/workflows/instagram.yml`,
+  Skript `scripts/insta-import.mjs`). Fotos (auch alle Bilder eines Karussells) werden ins Repo kopiert,
+  danach wird die Seite neu veröffentlicht. Dauert nach dem Posten höchstens ca. 1 Stunde.
+- Aus dem Post wird: **erste Zeile = Name**, restlicher Text = Kurzbeschreibung,
+  eine Zeile `Material: Zapfen, Moos` = Materialien.
+- **Kategorien** (auch mehrere) werden aus Wörtern und Hashtags erkannt, z. B. Kranz/#osterkranz → Kränze,
+  Gesteck/Tischdeko → Gestecke, Strauß → Sträuße, Holz… → Holz & Hängedeko, Filz/Geburtstag/Taufe/Hochzeit → Filz & Feste.
+  Die Wortlisten stehen oben in `scripts/insta-import.mjs`.
+- **Saison** aus Wörtern wie Ostern/Advent/Herbst, sonst aus dem Monat des Posts.
+- Ein Post mit **#nichtaufwebsite** wird nicht übernommen.
+- Passt etwas nicht, ändert Martina es im CMS unter `/admin`. Gelöschte Beispiele kommen nicht wieder
+  (übernommene Posts stehen in `daten/insta-importiert.json`).
+- Die 6 neuesten Posts erscheinen außerdem unten in der Instagram-Leiste.

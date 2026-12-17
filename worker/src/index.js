@@ -3,8 +3,9 @@
  *
  *  POST /anfrage   Anfrage-Formular -> E-Mail an Martina (über Resend)
  *  GET  /daten     die neuesten Insta-Posts für die Leiste unten (JSON)
+ *  GET  /posts     die neuesten Insta-Posts mit allen Bildern – daraus macht die
+ *                  GitHub Action (.github/workflows/instagram.yml) neue Beispiele
  *  cron            holt alle 30 min die neuesten Insta-Posts und legt sie in KV ab
- *  (Die Stücke selbst pflegt Martina im CMS – daten/produkte.json)
  *
  * Secrets (wrangler secret put …):  RESEND_API_KEY, IG_TOKEN (optional, erst nach Weihnachten)
  * Variablen (wrangler.toml):        MAIL_TO, MAIL_FROM, ALLOWED_ORIGINS
@@ -21,6 +22,7 @@ export default {
     try {
       if (url.pathname === '/anfrage' && request.method === 'POST') return await anfrage(request, env, cors);
       if (url.pathname === '/daten' && request.method === 'GET') return await daten(env, cors);
+      if (url.pathname === '/posts' && request.method === 'GET') return await kvJson(env, 'posts', cors);
       return json({ fehler: 'Nicht gefunden' }, 404, cors);
     } catch (err) {
       console.error(err);
@@ -101,7 +103,11 @@ async function anfrage(request, env, cors) {
 /* ---------------- Daten für die Website ---------------- */
 
 async function daten(env, cors) {
-  const roh = env.DATEN ? await env.DATEN.get('daten') : null;
+  return kvJson(env, 'daten', cors);
+}
+
+async function kvJson(env, schluessel, cors) {
+  const roh = env.DATEN ? await env.DATEN.get(schluessel) : null;
   if (!roh) return json({ fehler: 'Noch keine Instagram-Daten' }, 404, cors);
   return new Response(roh, {
     headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=300' }
@@ -109,8 +115,8 @@ async function daten(env, cors) {
 }
 
 /* ---------------- Instagram ---------------- */
-// Holt die neuesten 6 Insta-Posts für die Leiste unten auf der Website.
-// (Die Stücke selbst pflegt Martina im CMS.)
+// Holt die neuesten Insta-Posts: 6 davon für die Leiste unten auf der Website,
+// alle mit sämtlichen Bildern für den automatischen Import als Beispiele.
 
 async function instagramAktualisieren(env) {
   // Token: zuerst aus KV (dort liegt der zuletzt erneuerte), sonst aus dem Secret
@@ -151,6 +157,27 @@ async function instagramAktualisieren(env) {
     .slice(0, 6);
 
   await env.DATEN.put('daten', JSON.stringify({ aktualisiert: new Date().toISOString(), feed }));
+
+  // Für den Import: bei Karussell-Posts alle Bilder holen (Videos -> Vorschaubild)
+  const mitBildern = [];
+  for (const p of posts) {
+    let bilder = [p.media_type === 'VIDEO' ? p.thumbnail_url : p.media_url];
+    if (p.media_type === 'CAROUSEL_ALBUM') {
+      const k = await fetch(`https://graph.instagram.com/${p.id}/children?fields=media_type,media_url,thumbnail_url&access_token=${token}`);
+      if (k.ok) {
+        const { data = [] } = await k.json();
+        bilder = data.map((c) => (c.media_type === 'VIDEO' ? c.thumbnail_url : c.media_url));
+      }
+    }
+    mitBildern.push({
+      id: p.id,
+      caption: p.caption || '',
+      permalink: p.permalink,
+      timestamp: p.timestamp,
+      bilder: bilder.filter(Boolean)
+    });
+  }
+  await env.DATEN.put('posts', JSON.stringify({ aktualisiert: new Date().toISOString(), posts: mitBildern }));
 }
 
 /** erste Textzeile ohne Hashtags/Emojis als Bildbeschreibung */

@@ -7,7 +7,9 @@
       "beschreibung": "[Ein paar Sätze von Martina: wie lange sie daran sitzt, woher die Zapfen kommen, wie man ihn pflegt …]",
       "material": "Zapfen, Beeren, Moos, Holzsterne, Kugeln, Schleifenband",
       "groesse": "[z. B. ca. 35 cm Durchmesser]",
-      "art": "Kränze",
+      "kategorien": [
+        "Kränze"
+      ],
       "saison": "Winter",
       "bilder": [
         "fotos/zapfenkranz.jpg"
@@ -20,7 +22,9 @@
       "beschreibung": "[Text von Martina]",
       "material": "Nordmanntanne, Thuja, Zapfen, Kugeln, Beeren, Birkenrinde, Kerze",
       "groesse": "[Größe]",
-      "art": "Gestecke",
+      "kategorien": [
+        "Gestecke"
+      ],
       "saison": "Winter",
       "bilder": [
         "fotos/gesteck-rote-kerze.jpg",
@@ -34,7 +38,9 @@
       "beschreibung": "[Text von Martina]",
       "material": "Holz mit Rinde, Zapfen, getrocknete Orangen, Draht, Schleifenband",
       "groesse": "[Höhe der Bretter]",
-      "art": "Holz & Hängedeko",
+      "kategorien": [
+        "Holz & Hängedeko"
+      ],
       "saison": "Winter",
       "bilder": [
         "fotos/holzbretter-herzen.jpg"
@@ -47,7 +53,9 @@
       "beschreibung": "[Text von Martina]",
       "material": "Filz, Tanne, Zapfen, Kugeln, Holzstern, Glöckchen, Satinband",
       "groesse": "[Durchmesser]",
-      "art": "Kränze",
+      "kategorien": [
+        "Kränze"
+      ],
       "saison": "Winter",
       "bilder": [
         "fotos/tuerkranz-stern.jpg"
@@ -60,7 +68,9 @@
       "beschreibung": "[Text von Martina]",
       "material": "Tanne, Zapfen, Orangenscheiben, Zimtstangen, Kugeln, Holzsterne, LED-Kerze",
       "groesse": "[Länge]",
-      "art": "Gestecke",
+      "kategorien": [
+        "Gestecke"
+      ],
       "saison": "Winter",
       "bilder": [
         "fotos/adventsgesteck-orangen.jpg"
@@ -73,7 +83,9 @@
       "beschreibung": "[Text von Martina]",
       "material": "Gerbera, Rosen, Nelken, Chrysanthemen, Schleierkraut, Holzscheibe",
       "groesse": "[Größe]",
-      "art": "Sträuße",
+      "kategorien": [
+        "Sträuße"
+      ],
       "saison": "Sommer",
       "bilder": [
         "fotos/gerbera-holzstamm.jpg"
@@ -86,7 +98,9 @@
       "beschreibung": "[Text von Martina]",
       "material": "Filzwolle, Narzissenzwiebeln, Moos, Flechten, Zweige",
       "groesse": "[Durchmesser]",
-      "art": "Gestecke",
+      "kategorien": [
+        "Gestecke"
+      ],
       "saison": "Frühling",
       "bilder": [
         "fotos/narzissen-wollkranz.jpg"
@@ -99,7 +113,9 @@
       "beschreibung": "[Text von Martina]",
       "material": "Wolle, Zweige, Holzscheibe, Keramikhase, Wachteleier, Federn, Moos",
       "groesse": "[Größe]",
-      "art": "Gestecke",
+      "kategorien": [
+        "Gestecke"
+      ],
       "saison": "Frühling",
       "bilder": [
         "fotos/osterhasen.jpg"
@@ -112,7 +128,9 @@
       "beschreibung": "[Text von Martina]",
       "material": "Wolle, Ähren, Mohnkapseln, Zapfen, Hagebutten, Islandmoos",
       "groesse": "[Durchmesser]",
-      "art": "Kränze",
+      "kategorien": [
+        "Kränze"
+      ],
       "saison": "Herbst",
       "bilder": [
         "fotos/herbstkranz.jpg"
@@ -125,7 +143,9 @@
       "beschreibung": "[Text von Martina]",
       "material": "Metallring, Schriftzug, Hortensien, Heide, Band",
       "groesse": "[Durchmesser]",
-      "art": "Holz & Hängedeko",
+      "kategorien": [
+        "Holz & Hängedeko"
+      ],
       "saison": "Sommer",
       "bilder": [
         "fotos/love-ring.jpg"
@@ -138,7 +158,9 @@
       "beschreibung": "[Text von Martina]",
       "material": "Wollziest (Eselsohr), Strohrömer, Kupferdraht",
       "groesse": "[Größe]",
-      "art": "Kränze",
+      "kategorien": [
+        "Kränze"
+      ],
       "saison": "Sommer",
       "bilder": [
         "fotos/herz-wollziest.jpg"
@@ -151,7 +173,9 @@
       "beschreibung": "[Text von Martina]",
       "material": "Wollfilz, Nadelfilz-Motive",
       "groesse": "Größenverstellbar",
-      "art": "Filz & Feste",
+      "kategorien": [
+        "Filz & Feste"
+      ],
       "saison": "Ganzjährig",
       "bilder": [
         "fotos/geburtstagskrone.jpg"

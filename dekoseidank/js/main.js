@@ -39,6 +39,7 @@ const ladeJson = (pfad) => fetch(pfad, { cache: 'no-cache' }).then((r) => (r.ok 
 const slug = (t) => String(t).toLowerCase()
   .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
   .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const kategorienVon = (p) => (Array.isArray(p.kategorien) ? p.kategorien : p.art ? [p.art] : []);
 const produktLink = (p) => `produkt.html?id=${encodeURIComponent(p.id)}`;
 const istPlatzhalter = (t) => !t || /^\s*\[[^\]]*\]\s*(€)?\s*$/s.test(t);
 // Bilder aus dem CMS können mit oder ohne führenden Slash kommen
@@ -81,8 +82,6 @@ function fuelleAllgemein(a) {
     if (a.saisonHinweis) hinweis.textContent = a.saisonHinweis;
     else hinweis.hidden = true;
   }
-  const acker = document.getElementById('acker-saison');
-  if (acker && a.ackerSaison) { acker.textContent = 'Saison: ' + a.ackerSaison; acker.hidden = false; }
   const ueber = document.getElementById('ueber-mich');
   if (ueber && a.ueberMich) ueber.textContent = a.ueberMich;
   const foto = document.querySelector('.about-photo');
@@ -124,7 +123,7 @@ function initInspiration(produkte) {
     chips(artBox, ARTEN, 'art');
     chips(saisonBox, SAISONS, 'saison');
     const treffer = produkte.filter((p) =>
-      (zustand.art === 'Alle' || p.art === zustand.art) &&
+      (zustand.art === 'Alle' || kategorienVon(p).includes(zustand.art)) &&
       (zustand.saison === 'Alle' || p.saison === zustand.saison || p.saison === 'Ganzjährig')
     );
     galerie.innerHTML = '';
@@ -273,7 +272,7 @@ function renderProduktseite(produkte) {
     thumbs.hidden = true;
   }
 
-  document.getElementById('p-kicker').textContent = [p.art, p.saison].filter(Boolean).join(' · ');
+  document.getElementById('p-kicker').textContent = [...kategorienVon(p), p.saison].filter(Boolean).join(' · ');
   document.getElementById('p-name').textContent = p.name;
   document.getElementById('p-kurztext').textContent = p.kurztext || '';
   const beschr = document.getElementById('p-beschreibung');
@@ -287,8 +286,9 @@ function renderProduktseite(produkte) {
   document.getElementById('p-anfrage').href = `index.html?produkt=${encodeURIComponent(p.name)}#anfrage`;
   document.getElementById('produkt').hidden = false;
 
-  const aehnlich = produkte.filter((x) => x.id !== p.id && x.art === p.art)
-    .concat(produkte.filter((x) => x.id !== p.id && x.art !== p.art && x.saison === p.saison))
+  const gleicheKat = (x) => kategorienVon(x).some((k) => kategorienVon(p).includes(k));
+  const aehnlich = produkte.filter((x) => x.id !== p.id && gleicheKat(x))
+    .concat(produkte.filter((x) => x.id !== p.id && !gleicheKat(x) && x.saison === p.saison))
     .slice(0, 4);
   if (aehnlich.length) {
     const ziel = document.getElementById('aehnlich');

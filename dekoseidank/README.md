@@ -29,7 +29,7 @@ VS Code → Rechtsklick auf `index.html` → *Open with Live Server*.
 - Erreichbar unter `/admin` (z. B. https://hannes0777.github.io/dekoseidank/admin/)
 - Login läuft über einen eigenen Auth-Worker: `cms-auth-dekoseidank` aus `sveltia-cms-auth` deployen,
   Adresse steht in `admin/config.yml` bei `base_url`
-- Martina pflegt dort: **Meine Beispiele** (Fotos, Art, Saison, Texte, Material, Größe),
+- Martina pflegt dort: **Meine Beispiele** (Fotos, Kategorien, Saison, Texte, Material, Größe),
   **Märkte & Termine**, **Allgemein** (Telefon, E-Mail, Hinweis oben, Über-mich-Text, Foto)
 - Handyfotos werden beim Hochladen automatisch auf 1600 px verkleinert und als WebP gespeichert
 - Nach dem Speichern ist die Änderung nach ca. 1 Minute online
@@ -37,6 +37,7 @@ VS Code → Rechtsklick auf `index.html` → *Open with Live Server*.
 ## Formular & Instagram
 
 Siehe `../worker/README.md`. Danach in `js/main.js` `CONFIG.API_URL` eintragen.
+Neue Insta-Posts werden automatisch zu Beispielen (Kategorien werden erkannt), Details ebenfalls dort.
 Ohne Worker öffnet das Formular das Mailprogramm (an die E-Mail aus „Allgemein“).
 
 ## Domain dekoseidank.de (kurz vor Weihnachten)
@@ -58,5 +59,5 @@ Canonical, Social-Vorschau, robots.txt und sitemap.xml zeigen bereits auf `https
 - [ ] Logo (ersetzt das Schrift-Logo `.logo`)
 - [ ] Foto von Martina (CMS → Allgemein)
 - [ ] Original-Fotos statt Bildschirmfotos (einfach im CMS austauschen)
-- [ ] Worker deployen (Formular), nach Weihnachten Insta verbinden
+- [ ] Worker deployen (Formular), nach Weihnachten Insta verbinden + Repo-Variable `API_URL` setzen
 - [ ] Google-Unternehmensprofil + QR-Code auf dem Flyer → neue Seite
