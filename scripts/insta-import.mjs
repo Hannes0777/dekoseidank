@@ -7,7 +7,7 @@
  * dekoseidank/fotos/insta/. Den Commit und das Neu-Veröffentlichen macht der Workflow.
  *
  * Kategorie und Saison kommen aus den Hashtags (siehe KATEGORIEN unten), z. B. #kranz #frühling.
- * Erste Zeile = Name, der Rest (ohne Hashtags) = Beschreibung.
+ * Erste Zeile = Name, der Rest (ohne Hashtags) = Beschreibung. #schrank = steht gerade im Schrank.
  * Korrekturen macht Martina einfach im CMS. Ein Post mit #nichtaufwebsite wird übersprungen.
  * Einmal übernommene Posts merkt sich daten/insta-importiert.json: Was im CMS gelöscht
  * wird, kommt also nicht wieder.
@@ -51,6 +51,7 @@ export function beispielAus(post, bilder) {
 
   const kategorien = Object.entries(KATEGORIEN).filter(([, l]) => passt(l)).map(([k]) => k);
   const saison = Object.entries(SAISONS).find(([, l]) => passt(l))?.[0] || 'Ganzjährig';
+  const imSchrank = tags.has('schrank'); // #schrank -> oben unter „Jetzt im Schrank“
 
   const zeilen = caption.split('\n').map((z) => z.trim());
   const istMaterial = (z) => /^material(ien)?\s*:/i.test(z);
@@ -73,6 +74,7 @@ export function beispielAus(post, bilder) {
     beschreibung,
     material,
     groesse: '',
+    imSchrank,
     kategorien,
     saison,
     bilder,

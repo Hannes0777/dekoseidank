@@ -53,6 +53,7 @@ collections:
                 widget: list
                 hint: "Das erste Foto ist das Hauptbild. Weitere Fotos erscheinen auf der Detailseite zum Durchklicken."
                 field: { name: bild, label: "Foto", widget: image }
+              - { name: imSchrank, label: "Steht gerade im Schrank", widget: boolean, default: false, required: false, hint: "Eingeschaltet: erscheint oben unter „Jetzt im Schrank“. Ausschalten, wenn es weg ist. Bei Insta-Posts mit #schrank automatisch an." }
               - name: kategorien
                 label: "Kategorien"
                 widget: select

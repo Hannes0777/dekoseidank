@@ -53,6 +53,8 @@ Der Token wird alle 20 Tage automatisch erneuert (in KV gespeichert).
   **Erste Zeile = Name**, der Rest = Beschreibung (Hashtags fliegen raus), eine Zeile `Material: …` = Materialien.
 - **Kategorien per Hashtag** (auch mehrere): `#kranz` → Kränze, `#gesteck` → Gestecke, `#strauss` → Sträuße,
   `#holz` → Holz & Hängedeko, `#filz` / `#feste` → Filz & Feste.
+- **`#schrank`**: Das Stück erscheint zusätzlich oben unter „Jetzt im Schrank“ (und auf seiner Seite steht
+  „Steht gerade im Schrank“ mit Button zur Anfahrt). Ist es weg, im CMS „Steht gerade im Schrank“ ausschalten.
 - **Saison per Hashtag**: `#frühling`, `#sommer`, `#herbst`, `#winter` (ohne Saison-Hashtag: Ganzjährig).
   Weitere Schreibweisen stehen oben in `scripts/insta-import.mjs`.
 - Ein Post mit **#nichtaufwebsite** wird nicht übernommen.

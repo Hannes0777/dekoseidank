@@ -92,7 +92,17 @@ function fuelleAllgemein(a) {
   }
 }
 
-/* ---------- Kacheln ---------- */
+/* ---------- Karten & Kacheln ---------- */
+function produktKarte(p, i) {
+  return el('a', { class: 'card', href: produktLink(p), style: `background:${PASTELL[i % PASTELL.length]}` },
+    el('div', { class: 'card-img' }, el('img', { src: bildPfad(p.bilder?.[0]), alt: p.name, loading: 'lazy' })),
+    el('div', { class: 'card-body' },
+      el('h3', {}, p.name),
+      p.material ? el('p', { class: 'material' }, p.material) : null
+    )
+  );
+}
+
 function galerieKachel(p, i) {
   return el('a', { class: 'tile', href: produktLink(p), style: `background:${PASTELL[i % PASTELL.length]}` },
     el('img', { src: bildPfad(p.bilder?.[0]), alt: p.name, loading: 'lazy' }),
@@ -101,6 +111,16 @@ function galerieKachel(p, i) {
 }
 
 /* ---------- Startseite ---------- */
+function renderSchrank(produkte) {
+  const bereich = document.getElementById('schrank');
+  const ziel = document.getElementById('schrank-liste');
+  if (!bereich || !ziel) return;
+  const imSchrank = produkte.filter((p) => p.imSchrank).slice(0, 8);
+  bereich.hidden = !imSchrank.length; // nichts im Schrank -> Abschnitt ausblenden
+  ziel.innerHTML = '';
+  imSchrank.forEach((p, i) => ziel.append(produktKarte(p, i)));
+}
+
 function initInspiration(produkte) {
   const galerie = document.getElementById('galerie');
   if (!galerie) return;
@@ -183,19 +203,20 @@ async function renderFeed(produkte) {
 }
 
 /* ---------- Anfrage-Formular ---------- */
-function initFormular(allgemein) {
+function initFormular(allgemein, produkte) {
   const form = document.getElementById('anfrage-form');
   if (!form) return;
   const status = document.getElementById('form-status');
 
-  // von der Produktseite kommend: Wunsch vorausfüllen
-  const produkt = new URLSearchParams(location.search).get('produkt');
-  if (produkt) {
-    form.nachricht.value = `Ich hätte gern etwas Ähnliches wie „${produkt}“.\n`;
-    if (/kranz|gesteck/i.test(produkt)) form.art.value = 'Kranz / Gesteck';
-    else if (/strau/i.test(produkt)) form.art.value = 'Blumenstrauß';
-    else if (/holz/i.test(produkt)) form.art.value = 'Holzdeko';
-    else form.art.value = 'Etwas anderes';
+  // von einer Beispielseite kommend: Kategorie und Text vorausfüllen
+  const id = new URLSearchParams(location.search).get('beispiel');
+  const p = id && produkte.find((x) => x.id === id);
+  if (p) {
+    const kat = kategorienVon(p)[0];
+    form.art.value = [...form.art.options].some((o) => o.value === kat) ? kat : 'Etwas anderes';
+    form.nachricht.value =
+      `Hallo Martina,\n\nmir gefällt „${p.name}“ sehr gut. Ich hätte gern etwas Ähnliches.\n\n` +
+      'Farben: \nGröße: \nSonstige Wünsche: ';
   }
 
   form.addEventListener('submit', async (e) => {
@@ -283,7 +304,13 @@ function renderProduktseite(produkte) {
     if (v) details.append(el('dt', {}, k), el('dd', {}, v));
   });
 
-  document.getElementById('p-anfrage').href = `index.html?produkt=${encodeURIComponent(p.name)}#anfrage`;
+  document.getElementById('p-anfrage').href = `index.html?beispiel=${encodeURIComponent(p.id)}#anfrage`;
+  if (p.imSchrank) {
+    document.getElementById('p-status').append(el('span', { class: 'status status-da' }, 'Steht gerade im Schrank'));
+    const zweiter = document.getElementById('p-zweiter');
+    zweiter.textContent = 'Zum Schrank';
+    zweiter.href = 'index.html#anfahrt';
+  }
   document.getElementById('produkt').hidden = false;
 
   const gleicheKat = (x) => kategorienVon(x).some((k) => kategorienVon(p).includes(k));
@@ -325,7 +352,8 @@ async function start() {
     return;
   }
 
-  initFormular(allgemein);
+  initFormular(allgemein, produkte);
+  renderSchrank(produkte);
   initInspiration(produkte);
   renderTermine(term.termine || []);
   renderFeed(produkte);
