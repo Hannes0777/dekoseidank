@@ -191,7 +191,10 @@ async function renderFeed(produkte) {
     } catch (e) { /* Worker nicht erreichbar -> Fallback */ }
   }
   if (!feed || !feed.length) {
-    feed = produkte.slice(0, 6).map((p) => ({ name: p.name, bild: bildPfad(p.bilder?.[0]) }));
+    // zuerst übernommene Insta-Posts (Fotos liegen im Repo), dann mit anderen Beispielen auffüllen
+    const vonInsta = produkte.filter((p) => p.instagram);
+    feed = [...vonInsta, ...produkte.filter((p) => !p.instagram)].slice(0, 6)
+      .map((p) => ({ name: p.name, bild: bildPfad(p.bilder?.[0]), link: p.instagram }));
   }
   ziel.innerHTML = '';
   feed.slice(0, 6).forEach((f, i) => {

@@ -1,8 +1,9 @@
 /**
  * Instagram -> Beispiele auf der Website
  *
- * Läuft als GitHub Action (.github/workflows/instagram.yml) alle 30 Minuten.
- * Holt die neuesten Insta-Posts vom Worker (GET /posts), macht aus jedem neuen Post
+ * Läuft als GitHub Action (.github/workflows/instagram.yml) alle 3 Stunden.
+ * Holt die neuesten Insta-Posts über Behold (JSON-Feed, BEHOLD_URL unten) oder, falls
+ * API_URL gesetzt ist, vom eigenen Worker (GET /posts), macht aus jedem neuen Post
  * ein Beispiel in dekoseidank/daten/produkte.json und speichert die Fotos in
  * dekoseidank/fotos/insta/. Den Commit und das Neu-Veröffentlichen macht der Workflow.
  *
@@ -12,7 +13,7 @@
  * Einmal übernommene Posts merkt sich daten/insta-importiert.json: Was im CMS gelöscht
  * wird, kommt also nicht wieder.
  *
- * Lokal testen:  API_URL=https://dekoseidank-api.<name>.workers.dev node scripts/insta-import.mjs
+ * Lokal testen:  BEHOLD_URL=https://feeds.behold.so/<id> node scripts/insta-import.mjs
  */
 
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -22,6 +23,10 @@ const WURZEL = new URL('../dekoseidank/', import.meta.url);
 const DATEI = new URL('daten/produkte.json', WURZEL);
 const ERLEDIGT = new URL('daten/insta-importiert.json', WURZEL);
 const FOTO_ORDNER = new URL('fotos/insta/', WURZEL);
+// Adresse des JSON-Feeds aus Behold (app.behold.so -> Feed vom Typ JSON -> Feed URL)
+const BEHOLD_URL = 'https://feeds.behold.so/rrAZFh6DpzlSrybVwhl0';
+// Nur Posts ab diesem Tag übernehmen (ältere stehen schon von Hand als Beispiele drin)
+const IMPORT_AB = '2026-12-25';
 const MAX_BILDER_PRO_POST = 6;
 const UEBERSPRINGEN = /#nichtaufwebsite\b/i;
 
@@ -97,25 +102,53 @@ export const slug = (t) => String(t).toLowerCase()
   .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
   .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'beispiel';
 
+/* ---------- Quellen ---------- */
+
+/** Behold-Post -> gleiches Format wie vom Worker. „sizes“ sind verkleinerte Bilder, bei Videos das Vorschaubild. */
+export function ausBehold(p) {
+  const bild = (m) => m.sizes?.large?.mediaUrl || m.sizes?.full?.mediaUrl || (m.mediaType === 'VIDEO' ? m.thumbnailUrl : m.mediaUrl);
+  const medien = p.children?.length ? p.children : [p];
+  return {
+    id: p.id,
+    caption: p.caption || '',
+    permalink: p.permalink,
+    timestamp: p.timestamp,
+    bilder: medien.map(bild).filter(Boolean)
+  };
+}
+
+async function holePosts(behold, api) {
+  if (behold) {
+    const r = await fetch(behold);
+    if (!r.ok) throw new Error(`Behold: ${r.status}`);
+    const d = await r.json();
+    const posts = Array.isArray(d) ? d : d.posts;
+    if (!Array.isArray(posts)) throw new Error('Behold: keine Posts in der Antwort. Ist es ein JSON-Feed (kein Widget)?');
+    return posts.map(ausBehold);
+  }
+  const r = await fetch(api.replace(/\/$/, '') + '/posts');
+  if (r.status === 404) { console.log('Worker hat noch keine Insta-Posts (Instagram noch nicht verbunden?).'); return []; }
+  if (!r.ok) throw new Error(`Worker /posts: ${r.status}`);
+  return (await r.json()).posts || [];
+}
+
+const ENDUNG = { 'image/webp': 'webp', 'image/png': 'png' };
+
 /* ---------- Ablauf ---------- */
 
 async function ladeJson(url, standard) {
   try { return JSON.parse(await readFile(url, 'utf8')); } catch { return standard; }
 }
 
-export async function main(api = process.env.API_URL) {
-  if (!api) { console.log('API_URL fehlt (Repo-Variable), nichts zu tun.'); return; }
-
-  const r = await fetch(api.replace(/\/$/, '') + '/posts');
-  if (r.status === 404) { console.log('Worker hat noch keine Insta-Posts (Instagram noch nicht verbunden?).'); return; }
-  if (!r.ok) throw new Error(`Worker /posts: ${r.status}`);
-  const { posts = [] } = await r.json();
+export async function main(behold = process.env.BEHOLD_URL || BEHOLD_URL, api = process.env.API_URL) {
+  if (!behold && !api) { console.log('Keine Quelle: BEHOLD_URL ist leer, nichts zu tun.'); return; }
+  const posts = await holePosts(behold, api);
 
   const daten = await ladeJson(DATEI, { produkte: [] });
   const liste = Array.isArray(daten.produkte) ? daten.produkte : [];
   const erledigt = await ladeJson(ERLEDIGT, { ids: [] });
   const erledigtSet = new Set(erledigt.ids);
-  const ab = process.env.IMPORT_AB ? new Date(process.env.IMPORT_AB) : null;
+  const ab = new Date(process.env.IMPORT_AB || IMPORT_AB);
   const ids = new Set(liste.map((p) => p.id));
   const links = new Set(liste.map((p) => p.instagram).filter(Boolean));
 
@@ -125,8 +158,10 @@ export async function main(api = process.env.API_URL) {
 
   const neueBeispiele = [];
   for (const post of neue) {
+    // Ohne Text gibt es weder Name noch Kategorie: noch nicht übernehmen. Ergänzt Martina den Text später, kommt der Post dann.
+    if (!titelAus(post.caption || '')) { console.log('Ohne Text, übersprungen:', post.permalink); continue; }
     erledigtSet.add(post.id);
-    if (ab && new Date(post.timestamp) < ab) continue;
+    if (new Date(post.timestamp) < ab) continue;
     if (UEBERSPRINGEN.test(post.caption || '') || links.has(post.permalink)) continue;
 
     await mkdir(FOTO_ORDNER, { recursive: true });
@@ -134,7 +169,8 @@ export async function main(api = process.env.API_URL) {
     for (const [i, url] of (post.bilder || []).slice(0, MAX_BILDER_PRO_POST).entries()) {
       const b = await fetch(url);
       if (!b.ok) { console.warn('Bild nicht ladbar', post.id, b.status); continue; }
-      const datei = `${post.id}-${i + 1}.jpg`;
+      const typ = (b.headers.get('content-type') || '').split(';')[0];
+      const datei = `${post.id}-${i + 1}.${ENDUNG[typ] || 'jpg'}`;
       await writeFile(new URL(datei, FOTO_ORDNER), Buffer.from(await b.arrayBuffer()));
       bilder.push(`fotos/insta/${datei}`);
     }

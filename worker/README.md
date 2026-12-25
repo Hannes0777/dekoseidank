@@ -38,6 +38,13 @@ Testen: `npx wrangler tail` zeigt Logs live.
 
 Der Token wird alle 20 Tage automatisch erneuert (in KV gespeichert).
 
+## Instagram: läuft seit 25.12.2026 über Behold
+
+Die Meta-App und der `IG_TOKEN` oben sind dafür nicht nötig. Die GitHub Action liest alle 3 Stunden den JSON-Feed
+aus Behold (Adresse: `BEHOLD_URL` in `scripts/insta-import.mjs`). Gratis-Tarif: 6 neueste Posts, 1 Aktualisierung pro Tag.
+Posts ohne Text und Posts vor `IMPORT_AB` werden nicht übernommen.
+Ändert Martina ihr Insta-Passwort, muss die Quelle in Behold neu freigegeben werden.
+
 ## Was Insta macht
 
 - **Jeder neue Post wird automatisch ein neues Beispiel** auf der Website (GitHub Action `.github/workflows/instagram.yml`,

@@ -1,11 +1,11 @@
 name: Instagram -> Beispiele
 
-# Holt alle 30 Minuten neue Insta-Posts (über den Worker) und legt sie als Beispiele an.
-# Tut nichts, solange die Repo-Variable API_URL fehlt oder Instagram nicht verbunden ist.
+# Holt alle 3 Stunden neue Insta-Posts (über Behold) und legt sie als Beispiele an.
+# Die Adresse des Feeds steht in scripts/insta-import.mjs (BEHOLD_URL).
 
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "17 */3 * * *"
   workflow_dispatch:
 
 permissions:
@@ -26,6 +26,7 @@ jobs:
           node-version: 20
       - name: Neue Posts holen
         env:
+          BEHOLD_URL: ${{ vars.BEHOLD_URL }}
           API_URL: ${{ vars.API_URL }}
           IMPORT_AB: ${{ vars.IMPORT_AB }}
         run: node scripts/insta-import.mjs
