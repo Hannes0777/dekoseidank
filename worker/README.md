@@ -60,6 +60,7 @@ Posts ohne Text und Posts vor `IMPORT_AB` werden nicht übernommen.
   **Erste Zeile = Name**, der Rest = Beschreibung (Hashtags fliegen raus), eine Zeile `Material: …` = Materialien.
 - **Kategorien per Hashtag** (auch mehrere): `#kranz` → Kränze, `#gesteck` → Gestecke, `#strauss` → Sträuße,
   `#holz` → Holz & Hängedeko, `#filz` / `#feste` → Filz & Feste.
+- **Zusammengesetzte Hashtags** gehen auch: `#türkranz`, `#adventskranz` (→ Winter), `#osterkranz` (→ Frühling), `#adventsgesteck`, `#brautstrauß` …
 - **`#schrank`**: Das Stück erscheint zusätzlich oben unter „Jetzt im Schrank“ (und auf seiner Seite steht
   „Steht gerade im Schrank“ mit Button zur Anfahrt). Ist es weg, im CMS „Steht gerade im Schrank“ ausschalten.
 - **Saison per Hashtag**: `#frühling`, `#sommer`, `#herbst`, `#winter` (ohne Saison-Hashtag: Ganzjährig).

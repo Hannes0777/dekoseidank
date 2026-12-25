@@ -47,15 +47,34 @@ const SAISONS = {
   'Ganzjährig': ['ganzjährig', 'ganzjaehrig']
 };
 
+// Zusammengesetzte Hashtags: Das Ende bestimmt die Kategorie (#türkranz, #adventsgesteck),
+// der Anfang die Saison (#osterkranz, #herbstdeko). Ein eigener Saison-Hashtag geht immer vor.
+const KATEGORIE_ENDEN = {
+  'Kränze': ['kranz', 'kränze', 'kraenze'],
+  'Gestecke': ['gesteck', 'gestecke'],
+  'Sträuße': ['strauß', 'strauss', 'sträuße', 'straeusse']
+};
+const SAISON_ANFAENGE = {
+  'Frühling': ['frühling', 'fruehling', 'oster'],
+  'Sommer': ['sommer'],
+  'Herbst': ['herbst'],
+  'Winter': ['winter', 'advent', 'weihnacht']
+};
+
 /* ---------- Post -> Beispiel ---------- */
 
 export function beispielAus(post, bilder) {
-  const caption = post.caption || '';
+  const caption = (post.caption || '').normalize('NFC');
   const tags = new Set((caption.toLowerCase().match(/#[\p{L}\d_]+/gu) || []).map((t) => t.slice(1)));
   const passt = (liste) => liste.some((w) => tags.has(w));
 
-  const kategorien = Object.entries(KATEGORIEN).filter(([, l]) => passt(l)).map(([k]) => k);
-  const saison = Object.entries(SAISONS).find(([, l]) => passt(l))?.[0] || 'Ganzjährig';
+  const endetAuf = (liste = []) => [...tags].some((t) => liste.some((w) => t.endsWith(w)));
+  const beginntMit = (liste) => [...tags].some((t) => liste.some((w) => t.startsWith(w)));
+
+  const kategorien = Object.entries(KATEGORIEN).filter(([k, l]) => passt(l) || endetAuf(KATEGORIE_ENDEN[k])).map(([k]) => k);
+  const saison = Object.entries(SAISONS).find(([, l]) => passt(l))?.[0]
+    || Object.entries(SAISON_ANFAENGE).find(([, l]) => beginntMit(l))?.[0]
+    || 'Ganzjährig';
   const imSchrank = tags.has('schrank'); // #schrank -> oben unter „Jetzt im Schrank“
 
   const zeilen = caption.split('\n').map((z) => z.trim());
