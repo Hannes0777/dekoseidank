@@ -70,6 +70,8 @@ function fuelleAllgemein(a) {
   const mail = a.email || '';
   document.querySelectorAll('[data-feld="telefon"]').forEach((n) => (n.textContent = istPlatzhalter(tel) ? '' : tel));
   document.querySelectorAll('[data-feld="email"]').forEach((n) => (n.textContent = istPlatzhalter(mail) ? '' : mail));
+  // Telefonzeile nur zeigen, wenn eine Nummer eingetragen ist
+  document.querySelectorAll('[data-zeile="telefon"]').forEach((n) => (n.hidden = !tel || istPlatzhalter(tel)));
   document.querySelectorAll('[data-feld="telefon-link"]').forEach((n) => {
     if (!istPlatzhalter(tel)) n.href = 'tel:' + tel.replace(/[^\d+]/g, '');
   });

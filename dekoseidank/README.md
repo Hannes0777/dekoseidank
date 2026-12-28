@@ -8,7 +8,7 @@ Statische Seite, veröffentlicht über GitHub Pages (Workflow `.github/workflows
 ```
 index.html            Startseite
 produkt.html          Detailseite für ein Beispiel (produkt.html?id=…)
-impressum.html        Impressum (Umsatzsteuer-Angabe noch offen!)
+impressum.html        Impressum
 datenschutz.html      Datenschutz
 404.html              Fehlerseite
 admin/                Sveltia CMS (für Martina)
@@ -53,9 +53,7 @@ Canonical, Social-Vorschau, robots.txt und sitemap.xml zeigen bereits auf `https
 
 ## Noch offen
 
-- [ ] Telefon / E-Mail im CMS unter „Allgemein“ eintragen
 - [ ] Texte der Beispiele (aktuell `[Text von Martina]`)
-- [ ] Umsatzsteuer-Angabe im Impressum
 - [ ] Logo (ersetzt das Schrift-Logo `.logo`)
 - [ ] Foto von Martina (CMS → Allgemein)
 - [ ] Original-Fotos statt Bildschirmfotos (einfach im CMS austauschen)
