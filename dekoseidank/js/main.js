@@ -11,7 +11,7 @@ const CONFIG = {
   // Adresse deines Workers (siehe worker/README.md), z. B.
   // 'https://dekoseidank-api.<dein-name>.workers.dev'
   // Leer = Formular öffnet das Mailprogramm, Insta-Leiste zeigt Produktfotos
-  API_URL: '',
+  API_URL: 'https://dekoseidank-api.ehmann-hannes07.workers.dev',
   INSTAGRAM: 'https://www.instagram.com/dekoseidank/'
 };
 
