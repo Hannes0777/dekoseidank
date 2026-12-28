@@ -242,7 +242,7 @@ function initFormular(allgemein, produkte) {
         form.reset();
         status.textContent = 'Danke! Ihre Anfrage ist angekommen. Martina meldet sich bald bei Ihnen.';
       } catch (err) {
-        status.textContent = 'Das hat leider nicht geklappt. Bitte versuchen Sie es noch einmal oder rufen Sie an.';
+        status.textContent = 'Das hat leider nicht geklappt. Bitte versuchen Sie es noch einmal oder schreiben Sie an ' + (istPlatzhalter(allgemein.email) ? 'uns.' : allgemein.email + '.');
       } finally {
         knopf.disabled = false;
       }

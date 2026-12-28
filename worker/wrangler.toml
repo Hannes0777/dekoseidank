@@ -10,13 +10,13 @@ crons = ["*/30 * * * *"]
 # Anlegen mit:  npx wrangler kv namespace create DATEN   -> die ausgegebene id hier eintragen
 [[kv_namespaces]]
 binding = "DATEN"
-id = "HIER_KV_ID_EINTRAGEN"
+id = "845762d0f41f4cd082557d111580da43"
 
 [vars]
 # Wohin die Anfragen gehen (mehrere mit Komma)
-MAIL_TO = "HIER_MAIL_VON_MARTINA"
+MAIL_TO = "martina.ehmann@gmx.de"
 # Absender – muss eine bei Resend verifizierte Domain sein
-MAIL_FROM = "Deko sei Dank Website <anfrage@webdesign-ehmann.de>"
+MAIL_FROM = "Deko sei Dank Website <anfrage@wir-abend.de>"
 # Von welchen Seiten das Formular abgeschickt werden darf
 ALLOWED_ORIGINS = "https://hannes0777.github.io,https://dekoseidank.de,https://www.dekoseidank.de,http://127.0.0.1:5500,http://localhost:5500"
 
