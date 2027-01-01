@@ -157,17 +157,15 @@ function initInspiration(produkte) {
 }
 
 function renderTermine(termine) {
-  const ziel = document.getElementById('termine-liste');
-  if (!ziel) return;
-  ziel.innerHTML = '';
   const heute = new Date().toISOString().slice(0, 10);
   const kommende = termine
     .filter((t) => !t.datum || t.datum >= heute)
     .sort((a, b) => String(a.datum).localeCompare(String(b.datum)));
-  if (!kommende.length) {
-    ziel.append(el('div', { class: 'termin' }, 'Gerade stehen keine Märkte an. Anfragen können Sie trotzdem jederzeit.'));
-    return;
-  }
+  // keine kommenden Termine -> Abschnitt und Menüpunkt ausblenden
+  document.querySelectorAll('#termine, a[href$="#termine"]').forEach((n) => (n.hidden = !kommende.length));
+  const ziel = document.getElementById('termine-liste');
+  if (!ziel) return;
+  ziel.innerHTML = '';
   kommende.forEach((t) => {
     const datum = /^\d{4}-\d{2}-\d{2}/.test(t.datum || '')
       ? new Date(t.datum).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -352,6 +350,7 @@ async function start() {
     });
 
   fuelleAllgemein(allgemein);
+  renderTermine(term.termine || []);
 
   if (document.body.dataset.seite === 'produkt') {
     renderProduktseite(produkte);
@@ -361,7 +360,6 @@ async function start() {
   initFormular(allgemein, produkte);
   renderSchrank(produkte);
   initInspiration(produkte);
-  renderTermine(term.termine || []);
   renderFeed(produkte);
 
   // nach dem Nachladen zum Anker springen (z. B. von der Produktseite zu #anfrage)

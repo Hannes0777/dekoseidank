@@ -40,6 +40,7 @@ body {
   background: var(--grund);
 }
 img { max-width: 100%; display: block; }
+[hidden] { display: none !important; }
 a { color: var(--gruen); }
 a:hover { color: var(--akzent); }
 h1, h2, h3 { margin: 0; }
@@ -215,7 +216,7 @@ h1 { font-family: var(--font-head); font-weight: 700; font-size: clamp(40px, 5.5
 
 /* ---------- Unterseiten (Impressum/Datenschutz) ---------- */
 .legal { max-width: 760px; padding-top: 56px; padding-bottom: 80px; }
-.legal h1 { font-size: 44px; margin-bottom: 24px; }
+.legal h1 { font-size: clamp(30px, 9vw, 44px); margin-bottom: 24px; overflow-wrap: break-word; }
 .legal h2 { font-size: 24px; margin: 32px 0 8px; }
 
 /* =========================================================
