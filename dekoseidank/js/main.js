@@ -85,7 +85,8 @@ function fuelleAllgemein(a) {
     else hinweis.hidden = true;
   }
   const ueber = document.getElementById('ueber-mich');
-  if (ueber && a.ueberMich) ueber.textContent = a.ueberMich;
+  // Leerzeile im CMS-Text = neuer Absatz
+  if (ueber && a.ueberMich) ueber.replaceChildren(...a.ueberMich.trim().split(/\n\s*\n/).map((t) => el('p', {}, t.trim())));
   const foto = document.querySelector('.about-photo');
   if (foto && a.fotoMartina) {
     foto.textContent = '';
